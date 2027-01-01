@@ -154,6 +154,18 @@ async fn exclusions_rejections_and_navigation() {
     for page in ["/login","/register","/system/user","/monitor/online","/account/console"] {
         assert_eq!(f.request("GET",page,"","").await.2,b"SPA","page {page}");
     }
+    for accept in [None,Some("*/*"),Some("application/json, text/plain, */*")] {
+        for (page,expected) in [("/",200),("/login",200),("/register",200),("/forgot",200),("/forgot-password",200),
+            ("/portal",200),("/account/console",404),("/no-such-page",404),("/missing.js",404),("/prod-api/nothing",404)] {
+            for method in ["GET","HEAD"] {
+                let mut request = Request::builder().method(method).uri(page);
+                if let Some(value) = accept { request = request.header(header::ACCEPT,value); }
+                let response = f.app.clone().oneshot(request.body(Body::empty()).unwrap()).await.unwrap();
+                assert_eq!(response.status().as_u16(),expected,"{method} {page} {accept:?}");
+                if expected == 200 { assert_eq!(response.headers()[header::CONTENT_TYPE],"text/html"); }
+            }
+        }
+    }
     assert!(f.request("HEAD","/account/console","","").await.2.is_empty());
     assert_eq!(f.request("POST","/account/console","","").await.0,404);
     fs::remove_file(f.dir.join("public/index.html")).unwrap();

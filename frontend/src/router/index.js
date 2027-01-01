@@ -85,6 +85,25 @@ export const constantRoutes = visibleRoutes([
     meta: { title: '支付结果' }
   },
   {
+    path: '/realname/return',
+    component: () => import('@/views/dnsr1/realname/return'),
+    hidden: true,
+    meta: { title: '实名认证' }
+  },
+  {
+    path: '/help/realname',
+    component: Layout,
+    hidden: true,
+    children: [
+      {
+        path: '',
+        component: () => import('@/views/dnsr1/realname/guide'),
+        name: 'Dnsr1RealnameGuide',
+        meta: { title: '实名认证接入教程', icon: 'guide' }
+      }
+    ]
+  },
+  {
     path: '/404',
     component: () => import('@/views/error/404'),
     hidden: true,

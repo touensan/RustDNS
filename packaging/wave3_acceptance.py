@@ -76,7 +76,6 @@ def main():
     assert race(lambda i:request(adjust,admin,credit)['code']).count(200)==1
     assert amount()==1
     ex = root+'exchange/'
-    api(ex+'admin/settings',admin,{'enabled':True},'PUT')
     code = api(ex+'admin/codes/generate',admin,dict(count=1,points='2.3456',ownerUserId=uid))['data'][0]['codeValue']
     assert request(ex+'redeem',peer,{'code':code})['code']!=200
     assert race(lambda i:request(ex+'redeem',user,{'code':code})['code']).count(200)==1

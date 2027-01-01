@@ -119,5 +119,5 @@ export default {
 </script>
 
 <style scoped>
-.card-header{display:flex;align-items:center;justify-content:space-between}.subtitle{margin-top:6px;color:#8492a6;font-size:13px}.toolbar{display:flex;gap:10px;margin-bottom:14px}.drawer-body{padding:0 22px 28px}.asset-title{font-weight:600;margin:20px 0 10px}.asset-json{max-height:420px;overflow:auto;padding:14px;background:#f6f8fa;border-radius:6px;white-space:pre-wrap;word-break:break-all}.el-tag+.el-tag{margin-left:5px}@media(max-width:768px){.card-header{align-items:flex-start}.toolbar{flex-direction:column}.toolbar .el-select{width:100%}}
+.card-header{display:flex;align-items:center;justify-content:space-between}.subtitle{margin-top:6px;color:#8492a6;font-size:13px}.toolbar{display:flex;gap:10px;margin-bottom:14px}.drawer-body{padding:0 22px 28px}.asset-title{font-weight:600;margin:20px 0 10px}.asset-json{max-height:420px;overflow:auto;padding:14px;background:#f6f8fa;border-radius: var(--r-md);white-space:pre-wrap;word-break:break-all}.el-tag+.el-tag{margin-left:5px}@media(max-width:768px){.card-header{align-items:flex-start}.toolbar{flex-direction:column}.toolbar .el-select{width:100%}}
 </style>

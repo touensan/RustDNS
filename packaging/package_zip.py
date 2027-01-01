@@ -48,7 +48,7 @@ def read_manifest(path):
     # Pin this release's full contract, including JSON types and unknown fields.
     expected = json.loads(CONTRACT)
     if json.dumps(obj, sort_keys=True) != json.dumps(expected, sort_keys=True):
-        raise ValueError("invalid RustDNS 0.1.22 RustSite manifest")
+        raise ValueError("invalid RustDNS 0.1.23 RustSite manifest")
     return raw
 
 
@@ -156,7 +156,7 @@ def main():
 CONTRACT = """
 {
   "entry": "rustdns",
-  "version": "0.1.22",
+  "version": "0.1.23",
   "health": "/ready",
   "app": {
     "schema": 1,

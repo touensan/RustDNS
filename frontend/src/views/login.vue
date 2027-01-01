@@ -340,7 +340,7 @@ export default {
 }
 
 .login-form {
-  border-radius: 8px;
+  border-radius: var(--r-md);
   background: rgba(246, 247, 248, .88);
   border: 1px solid rgba(255, 255, 255, .86);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .88), 0 24px 70px rgba(24, 27, 32, .24);
@@ -353,7 +353,7 @@ export default {
     height: 42px;
     input {
       height: 42px;
-      border-radius: 8px;
+      border-radius: var(--r-md);
       border-color: rgba(132, 151, 174, .24);
       background: rgba(255, 255, 255, .72);
       color: #334155;
@@ -369,7 +369,7 @@ export default {
 }
 .login-form ::v-deep .el-button--primary {
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--r-md);
   background: var(--brand-gradient);
   color: #fff !important;
   box-shadow: 0 14px 34px rgba(var(--brand-action-rgb), .27);
@@ -417,7 +417,7 @@ export default {
 }
 .login-code-img {
   height: 42px;
-  border-radius: 8px;
+  border-radius: var(--r-md);
 }
 .auth-links {
   display: flex;

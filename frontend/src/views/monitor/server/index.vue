@@ -173,33 +173,33 @@ export default {
 </script>
 
 <style scoped>
-.runtime-panel { padding: 18px 20px; border: 1px solid var(--c-line); border-radius: 6px; background: var(--c-panel); color: var(--c-ink); }
-.app-container > .runtime-panel { padding: 0; border: 0; }
+.runtime-panel { padding: 20px 22px; border-radius: var(--r-lg); background: var(--c-panel); box-shadow: var(--c-lift); color: var(--c-ink); }
+.app-container > .runtime-panel { padding: 0; box-shadow: none; }
 header, .trend-head { display: flex; align-items: center; justify-content: space-between; }
 header { margin-bottom: 16px; }
 h2 { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.5; }
 header span, dt, p { color: var(--c-muted); font-size: 13px; }
 p { margin: 8px 0 0; line-height: 1.65; }
 button { border: 0; background: none; color: var(--c-muted); font: inherit; cursor: pointer; }
-.resource-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--c-line); border-radius: 6px; }
-.resource-list button { display: flex; flex-direction: column; padding: 14px 16px 11px; border-bottom: 3px solid transparent; text-align: left; font-size: 13px; }
-.resource-list button + button { border-left: 1px solid var(--c-line); }
-.resource-list button:hover { background: var(--c-raised); }
-.resource-list button[aria-pressed=true] { border-bottom-color: var(--c-mark); color: var(--c-ink); }
+.resource-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-gap: 12px; }
+.resource-list button { display: flex; flex-direction: column; padding: 14px 18px; border-radius: var(--r-md); background: var(--c-raised); text-align: left; font-size: 13px; }
+.resource-list button:hover { background: var(--c-hover); }
+.resource-list button[aria-pressed=true] { background: var(--c-tint); color: var(--c-ink); }
 .resource-list strong { margin: 4px 0 2px; color: var(--c-ink); font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .resource-list small { font-size: 13px; line-height: 1.45; }
 .trend-head { margin-top: 20px; font-size: 14px; }
 .trend-head strong { font-weight: 600; }
-.trend-head button { padding: 6px 10px; border-bottom: 2px solid transparent; font-size: 13px; }
-.trend-head button[aria-pressed=true] { border-bottom-color: var(--c-mark); color: var(--c-ink); font-weight: 600; }
+.trend-head button { height: 32px; padding: 0 12px; border-radius: var(--r-sm); font-size: 13px; }
+.trend-head button[aria-pressed=true] { background: var(--c-tint); color: var(--c-ink); font-weight: 600; }
 .trend { height: 220px; margin-top: 10px; }
 .env-title { margin: 22px 0 8px; padding-top: 18px; border-top: 1px solid var(--c-line); }
 dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; }
 dl div { padding: 6px 12px 6px 0; }
 dd { margin: 2px 0 0; font-size: 15px; font-weight: 500; overflow-wrap: anywhere; }
 @media (max-width: 767px) {
-  .runtime-panel { padding: 14px; }
-  .resource-list button { padding: 10px 8px 7px; }
+  .runtime-panel { padding: 18px; }
+  .resource-list { grid-gap: 8px; }
+  .resource-list button { padding: 10px; }
   .resource-list strong { font-size: 18px; }
   .resource-list small { font-size: 12px; }
   .trend { height: 180px; }

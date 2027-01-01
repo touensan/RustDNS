@@ -150,7 +150,7 @@ def run(root, stack, old, new, mysqld, nginx):
     stack.callback(smtp.shutdown)
     password = "Aa1!"+secrets.token_hex(7)
     account = {"username": "admin", "password": password}
-    def start(package, p, first=False, reject=False, dns=None):
+    def start(package, p, first=False, reject=False, dns=None, extra=None):
         config = dict(env, HOST=HOST, PORT=str(p), DATA_DIR=str(root/"data"),
                       RUSTDNS_DB_HOST=HOST, RUSTDNS_DB_PORT=str(db), RUSTDNS_DB_NAME="fixture",
                       RUSTDNS_DB_USER="fixture", RUSTDNS_DB_PASSWORD=dbpass,
@@ -160,6 +160,7 @@ def run(root, stack, old, new, mysqld, nginx):
                           RUSTDNS_AGGREGATE_DNS_URL=f"http://{HOST}:{dns}",
                           RUSTDNS_AGGREGATE_DNS_UID="1", RUSTDNS_AGGREGATE_DNS_SECRET=secrets.token_hex(16),
                           RUSTDNS_SYNC_POLL_SECS="1")
+        config.update(extra or {})
         if first:
             config.update(RUSTDNS_ADMIN_USERNAME=account["username"],
                           RUSTDNS_ADMIN_EMAIL="admin@example.test", RUSTDNS_ADMIN_PASSWORD=password)
@@ -262,6 +263,107 @@ def run(root, stack, old, new, mysqld, nginx):
                     elif line.startswith(("G2 failed:", "ModuleNotFoundError:", "FAIL ", "GET /", "POST /")) and "@" not in line and "?" not in line:
                         print(line[:90], flush=True)
         assert not failures, failures
+        return
+    if suite == "identity":
+        calls = []
+        answers = {
+            "IdCardVerification": {"Result": "-1"},
+            "DetectAuth": {"BizToken": "tc-face", "Url": "https://open.weixin.qq.com/fixture"},
+            "GetDetectInfoEnhanced": {"Text": {"ErrCode": None}},
+            "Id2MetaVerify": {"BizCode": "1"},
+            "InitFaceVerify": {"CertifyId": "ali-face", "CertifyUrl": "https://face.example.test/fixture"},
+            "DescribeFaceVerify": None,
+        }
+        class Vendor(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *args):
+                pass
+            def do_POST(self):
+                action = self.headers.get("X-TC-Action") or self.headers["x-acs-action"]
+                text = self.rfile.read(int(self.headers["Content-Length"])).decode()
+                if self.path.startswith("/tc"):
+                    form, obj = json.loads(text), {"Response": dict(answers[action], RequestId=f"tc-{len(calls)}")}
+                else:
+                    form = {k: v[0] for k, v in parse_qs(self.path.partition("?")[2]+"&"+text).items()}
+                    assert self.headers["Authorization"].startswith("ACS3-HMAC-SHA256 Credential=ali-id,")
+                    obj = {"Code": "424"} if answers[action] is None else {"Code": "200", "RequestId": action,
+                                                                         "ResultObject": answers[action]}
+                calls.append((action, form))
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(json.dumps(obj).encode())
+        fake = stack.enter_context(http.server.ThreadingHTTPServer((HOST,0),Vendor))
+        threading.Thread(target=fake.serve_forever,daemon=True).start()
+        stack.callback(fake.shutdown)
+        stop(left)
+        vendor = f"http://{HOST}:{fake.server_port}"
+        left = start(new, a, extra=dict(RUSTDNS_ORIGIN=f"http://{HOST}:{a}",
+                     RUSTDNS_REALNAME_TENCENT_URL=vendor+"/tc", RUSTDNS_REALNAME_ALIYUN_URL=vendor+"/ali"))
+        key = root/"data/secrets/realname.key"
+        assert key.stat().st_mode & 0o777 == 0o600
+        admin = request(a, "/prod-api/login", body=account)["token"]
+        member = dict(username="member", password=password, email="member@example.test")
+        request(a, "/prod-api/register", body=member)
+        user = request(a, "/prod-api/login", body=member)["token"]
+        base = "/prod-api/dnsr1/user-tenant/"
+        tencent = dict(secretId="tc-id", secretKey="tc-key")
+        aliyun = dict(accessKeyId="ali-id", accessKeySecret="ali-key")
+        def save(provider, conf):
+            request(a, base+"admin/realname-config", admin, dict(tenantId=0, providerCode=provider, enabled=1,
+                    status="0", configRef=json.dumps(conf)))
+        try:
+            save("TENCENT_FACEID", tencent)
+            raise RuntimeError("missing RuleId accepted")
+        except AssertionError:
+            pass
+        save("TENCENT_ID2", tencent)
+        save("TENCENT_FACEID", dict(tencent, ruleId="7"))
+        save("ALIYUN_ID2", aliyun)
+        save("ALIYUN_FACE", dict(aliyun, sceneId="9"))
+        assert "tc-key" not in query("SELECT config_ref FROM dnsr1_realname_config")
+        assert len(request(a, base+"context", user)["data"]["realnameConfigs"]) == 4
+        rows = request(a, base+"admin/realname-config/list?tenantId=0", admin)["rows"]
+        assert len(rows) == 4 and all(r["configRef"] == "********" for r in rows)
+        card = "000000000000000000"
+        def begin(provider, **more):
+            obj = request(a, base+"realname/start", user, dict(providerCode=provider, realName="测试用户",
+                          idCard=card, **more))["data"]
+            assert card not in json.dumps(obj) and obj["providerCode"] == provider
+            return obj
+        def passed():
+            return query("SELECT realname_status FROM dnsr1_user_profile p JOIN sys_user u USING(user_id) "
+                         "WHERE u.user_name='member'") == "1"
+        def again():
+            assert passed()
+            query("UPDATE dnsr1_user_profile SET realname_status=0; DELETE FROM rustdns_rate_limit")
+        def check():
+            return request(a, base+"realname/query", user, dict(verifyId=""))["data"]["status"]
+        assert begin("TENCENT_ID2")["status"] == 2 and not passed()
+        answers["IdCardVerification"]["Result"] = "0"
+        assert begin("TENCENT_ID2")["status"] == 1
+        again()
+        face = begin("TENCENT_FACEID")
+        assert face["authUrl"].startswith("https://open.weixin") and face["verifyId"] == "tc-face"
+        assert calls[-1][1]["RuleId"] == "7" and calls[-1][1]["RedirectUrl"].endswith("/realname/return")
+        assert check() == 0
+        answers["GetDetectInfoEnhanced"]["Text"]["ErrCode"] = 0
+        assert check() == 1
+        again()
+        assert begin("ALIYUN_ID2")["status"] == 1
+        assert calls[-1][1]["UserName"] == "测试用户"
+        again()
+        assert begin("ALIYUN_FACE", meta='{"fixture":1}')["authUrl"].startswith("https://face.example")
+        assert calls[-1][1]["SceneId"] == "9" and calls[-1][1]["MetaInfo"] == '{"fixture":1}'
+        assert check() == 0
+        answers["DescribeFaceVerify"] = {"Passed": "F", "SubCode": "204"}
+        assert check() == 2 and not passed()
+        text = key.read_text()
+        stop(left)
+        left = start(new, a)
+        assert key.read_text() == text
+        print("identity providers and generated key passed", flush=True)
+        script = os.environ.get("FIXTURE_BROWSER_SCRIPT")
+        if script:
+            sp.run(["node22", script], check=True, env=dict(os.environ, G3_PORT=str(a), G3_PASSWORD=password))
         return
     if suite in ("dns", "dnsstop"):
         seen = threading.Event()
@@ -505,7 +607,9 @@ proxy_pass http://{HOST}:{p}; add_header X-Slot {p} always;
     stop(right)
     left = start(old, a)
     switch(a)
-    request(front, info, other)
+    # Both slots were down here, so for a few milliseconds the retiring nginx
+    # worker may still answer for the stopped slot. Overlap is covered above.
+    wait(lambda: request(front, info, other))
     assert query("SELECT status,attempts FROM rustdns_mail_outbox WHERE event_key='test'") == "SENT\t1"
     assert inbox.qsize() == 1
     print("SMTP drain passed")

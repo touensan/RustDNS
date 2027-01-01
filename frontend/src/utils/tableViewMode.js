@@ -64,6 +64,16 @@ function headerLabels(table) {
   })
 }
 
+// Pages made of cards drop their own panel, so white cards never sit on a white panel.
+function markCardPages() {
+  document.querySelectorAll('.app-container').forEach(page => {
+    const nested = page.parentElement && page.parentElement.closest('.app-container')
+    const cards = !nested && Array.from(page.querySelectorAll('.dnsr1-card-table, .dnsr1-mobile-records'))
+      .some(list => list.offsetParent !== null && !list.closest('.el-card'))
+    page.classList.toggle('has-card-list', Boolean(cards))
+  })
+}
+
 function applyTableCardLabels() {
   const tables = Array.from(document.querySelectorAll('.el-table'))
   tables.forEach(table => {
@@ -84,4 +94,5 @@ function applyTableCardLabels() {
       })
     })
   })
+  markCardPages()
 }

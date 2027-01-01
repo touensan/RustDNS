@@ -767,7 +767,7 @@ export default {
 }
 .inner-table {
   border: 1px solid #e5e9f2;
-  border-radius: 6px;
+  border-radius: var(--r-md);
 }
 .inner-pagination {
   margin-top: 10px;
@@ -779,7 +779,7 @@ export default {
 }
 .snapshot-domain-group {
   border: 1px solid #e5e9f2;
-  border-radius: 8px;
+  border-radius: var(--r-md);
   background: #fff;
 }
 .snapshot-domain-head {
@@ -811,7 +811,7 @@ export default {
 .snapshot-tile {
   min-width: 0;
   border: 1px solid #edf1f7;
-  border-radius: 8px;
+  border-radius: var(--r-md);
   background: #f6f7f8;
   padding: 10px;
 }
@@ -833,7 +833,7 @@ export default {
   width: 100%;
   padding: 0;
   border: 1px solid #e5e9f2;
-  border-radius: 6px;
+  border-radius: var(--r-md);
   background: #f6f7f8;
   cursor: pointer;
   overflow: hidden;
@@ -920,7 +920,7 @@ export default {
   max-height: 68vh;
   object-fit: contain;
   border: 1px solid #e5e9f2;
-  border-radius: 8px;
+  border-radius: var(--r-md);
   background: #f6f7f8;
   min-height: 360px;
 }
@@ -937,7 +937,7 @@ export default {
   min-height: 420px;
   overflow: hidden;
   border: 1px solid #e5e9f2;
-  border-radius: 8px;
+  border-radius: var(--r-md);
   background: #fff;
 }
 .preview-frame {
@@ -950,7 +950,7 @@ export default {
   min-height: 180px;
   padding: 18px;
   border: 1px solid #e5e9f2;
-  border-radius: 8px;
+  border-radius: var(--r-md);
   background: #f6f7f8;
 }
 .asset-preview a {
@@ -968,7 +968,7 @@ export default {
   min-height: 280px;
   place-items: center;
   border: 1px dashed #d7dde8;
-  border-radius: 8px;
+  border-radius: var(--r-md);
   background: #f6f7f8;
   color: #98a2b3;
 }
@@ -1104,7 +1104,7 @@ export default {
   .snapshot-card {
     padding: 12px;
     border: 1px solid #e5e9f2;
-    border-radius: 8px;
+    border-radius: var(--r-md);
     background: #fff;
   }
   .snapshot-card-head,

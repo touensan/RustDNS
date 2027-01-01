@@ -360,7 +360,7 @@ export default {
   min-width: 0;
   padding: 14px;
   border: 1px solid #e5e7eb;
-  border-radius: 8px;
+  border-radius: var(--r-md);
   background: #fff;
 }
 
@@ -398,7 +398,7 @@ export default {
   margin-top: 14px;
   padding: 14px;
   border: 1px solid #e5e7eb;
-  border-radius: 8px;
+  border-radius: var(--r-md);
   background: #fff;
 }
 
@@ -494,7 +494,7 @@ export default {
   gap: 12px;
   padding: 12px;
   border: 1px solid #e5e7eb;
-  border-radius: 8px;
+  border-radius: var(--r-md);
   background: #f6f7f8;
 }
 
@@ -546,7 +546,7 @@ export default {
 .developer-section ::v-deep .el-collapse-item__header {
   padding: 0 14px;
   border-bottom: 0;
-  border-radius: 8px;
+  border-radius: var(--r-md);
   font-weight: 700;
 }
 
@@ -581,7 +581,7 @@ export default {
 .detail-summary {
   padding: 10px 12px;
   margin-bottom: 12px;
-  border-radius: 8px;
+  border-radius: var(--r-md);
   background: #f6f7f8;
   color: #292d33;
   line-height: 1.6;
@@ -593,7 +593,7 @@ export default {
   padding: 12px;
   margin: 0;
   border: 1px solid #e5e7eb;
-  border-radius: 8px;
+  border-radius: var(--r-md);
   background: #181b20;
   color: #e5e7eb;
   white-space: pre-wrap;

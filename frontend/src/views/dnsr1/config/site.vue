@@ -6,13 +6,6 @@
           :aria-pressed="activeTab === item.key" @click="activeTab = item.key">
           {{ item.label }}
         </button>
-        <label class="section-picker">
-          <strong>{{ currentSection.label }}</strong>
-          <span>切换分组 <i class="el-icon-arrow-down" /></span>
-          <select v-model="activeTab" aria-label="选择配置分组">
-            <option v-for="item in sections" :key="item.key" :value="item.key">{{ item.label }}</option>
-          </select>
-        </label>
       </nav>
       <identity-config v-if="activeTab === 'identity' && $route.meta.allowIdentity" embedded />
 
@@ -819,7 +812,6 @@ export default {
       if (this.$route.meta.allowIdentity) tabs.push({ key: 'identity', label: '实名认证', icon: 'el-icon-postcard' })
       return tabs
     },
-    currentSection() { return this.sections.find(s => s.key === this.activeTab) || this.sections[0] },
     activeHint() {
       const hints = {
         site: '站点信息会显示在前台、登录页和浏览器标题中；维护模式开启后普通用户会看到维护页。',
@@ -1191,18 +1183,14 @@ export default {
 .config-card {
   min-height: calc(100vh - 128px);
 }
-.settings-nav { display:flex; gap:24px; border-bottom:1px solid var(--rd-stroke); margin-bottom:16px; }
-.settings-nav button { display:flex; align-items:center; gap:6px; background:none; padding:10px 2px; font-size:14px; color:var(--rd-muted); border:0; border-bottom:3px solid transparent; cursor:pointer; }
-.settings-nav button[aria-pressed=true] { border-color:var(--c-mark); font-weight:600; color:var(--rd-text); }
-.section-picker { display:none; }
+.settings-nav { display:flex; gap:4px; margin-bottom:18px; }
+.settings-nav button { display:flex; align-items:center; gap:6px; background:none; height:36px; padding:0 16px; font-size:14px; color:var(--rd-muted); border:0; border-radius:var(--r-sm); cursor:pointer; }
+.settings-nav button[aria-pressed=true] { background:var(--c-tint); font-weight:600; color:var(--rd-text); }
+/* Six short names fit on two rows, so a phone needs no picker that each system draws differently. */
 @media(max-width:980px) {
-  .settings-nav { display:block; border:0; }
-  .settings-nav button { display:none; }
-  .section-picker { display:flex; align-items:center; position:relative; border-radius:6px; padding:10px 12px; gap:10px; border:1px solid var(--rd-stroke); background:var(--rd-rail); color:var(--rd-text); }
-  .section-picker > i { font-size:17px; padding:6px; border-radius:6px; color:var(--brand-text); background:var(--console-yellow); }
-  .section-picker span { margin-left:auto; color:var(--rd-muted); font-size:13px; }
-  .section-picker select { position:absolute; top:0; left:0; width:100%; height:100%; opacity:0; cursor:pointer; font-size:16px; }
-  .section-picker:focus-within { outline:2px solid var(--console-yellow); }
+  .settings-nav { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; }
+  .settings-nav button { justify-content:center; height:44px; padding:0 4px; background:var(--c-raised); border-radius:var(--r-md); }
+  .settings-nav button[aria-pressed=true] { background:var(--c-tint); }
 }
 .config-form {
   max-width: 1180px;
@@ -1214,7 +1202,7 @@ export default {
   color: var(--brand-muted);
   background: var(--control-surface);
   border: 1px solid var(--console-line);
-  border-radius: 6px;
+  border-radius: var(--r-md);
   line-height: 20px;
 }
 .epay-mode-box {
@@ -1225,7 +1213,7 @@ export default {
   margin: -2px 0 22px 0;
   padding: 14px 16px;
   border: 1px solid var(--console-line);
-  border-radius: 6px;
+  border-radius: var(--r-md);
   background: var(--control-surface);
 }
 .ops-provider-box {
@@ -1236,7 +1224,7 @@ export default {
   margin: -2px 0 22px 0;
   padding: 14px 16px;
   border: 1px solid var(--console-line);
-  border-radius: 6px;
+  border-radius: var(--r-md);
   background: var(--control-surface);
 }
 .epay-mode-main {
@@ -1285,7 +1273,7 @@ export default {
   overflow: auto;
   margin: 14px 0 0;
   padding: 12px;
-  border-radius: 6px;
+  border-radius: var(--r-md);
   background: var(--console-solid);
   color: #d0d5dd;
   font-size: 12px;
@@ -1297,7 +1285,7 @@ export default {
   margin-bottom: 8px;
   padding: 18px 18px 2px;
   border: 1px solid var(--console-line);
-  border-radius: 6px;
+  border-radius: var(--r-md);
   background: var(--control-surface);
 }
 .advanced-collapse {

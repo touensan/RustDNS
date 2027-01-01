@@ -496,7 +496,7 @@ export default {
     position: fixed;
     list-style-type: none;
     padding: 5px 0;
-    border-radius: 4px;
+    border-radius: var(--r-sm);
     font-size: 12px;
     font-weight: 400;
     color: #333;

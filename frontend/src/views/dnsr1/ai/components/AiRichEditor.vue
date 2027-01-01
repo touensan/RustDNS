@@ -188,7 +188,7 @@ export default {
   gap: 8px;
   padding: 7px 9px;
   border: 1px solid #e5e9f2;
-  border-radius: 6px;
+  border-radius: var(--r-md);
   background: #f6f7f8;
   color: #344054;
 }

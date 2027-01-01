@@ -712,7 +712,7 @@ export default {
   min-height: 34px;
   padding: 8px 10px;
   border: 1px solid #eef2f7;
-  border-radius: 6px;
+  border-radius: var(--r-md);
   background: var(--control-surface);
 }
 

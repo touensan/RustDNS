@@ -1006,7 +1006,7 @@ export default {
   padding: 10px 12px;
   background: var(--control-surface);
   border: 1px solid var(--console-line);
-  border-radius: 6px;
+  border-radius: var(--r-md);
 }
 .batch-apply-tip {
   color: var(--brand-muted);
@@ -1020,7 +1020,7 @@ export default {
 .batch-editor-menu {
   min-height: 360px;
   border: 1px solid var(--console-line);
-  border-radius: 6px;
+  border-radius: var(--r-md);
 }
 .batch-editor-menu ::v-deep .el-menu-item {
   display: flex;
@@ -1032,7 +1032,7 @@ export default {
   min-height: 360px;
   padding: 16px;
   border: 1px solid var(--console-line);
-  border-radius: 6px;
+  border-radius: var(--r-md);
 }
 .batch-panel-head {
   display: flex;

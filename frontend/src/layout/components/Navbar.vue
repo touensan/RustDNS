@@ -122,7 +122,7 @@ export default {
     height: 36px;
     line-height: 36px;
     cursor: pointer;
-    border-radius: 6px;
+    border-radius: var(--r-md);
     transition: background .22s cubic-bezier(.2, .8, .2, 1), color .22s cubic-bezier(.2, .8, .2, 1), transform .22s cubic-bezier(.2, .8, .2, 1);
     -webkit-tap-highlight-color:transparent;
     display: flex;
@@ -164,7 +164,7 @@ export default {
       font-size: 18px;
       color: var(--brand-muted);
       vertical-align: text-bottom;
-      border-radius: 6px;
+      border-radius: var(--r-md);
       text-align: center;
 
       &.hover-effect {
@@ -194,7 +194,7 @@ export default {
           cursor: pointer;
           width: 32px;
           height: 32px;
-          border-radius: 6px;
+          border-radius: var(--r-md);
           object-fit: cover;
           box-shadow: none;
         }

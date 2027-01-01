@@ -85,7 +85,7 @@ export default {
       height: 30px;
       vertical-align: middle;
       margin-right: 10px;
-      border-radius: 6px;
+      border-radius: var(--r-md);
       box-shadow: none;
       flex-shrink: 0;
     }

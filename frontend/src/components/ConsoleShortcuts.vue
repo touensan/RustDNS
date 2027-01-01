@@ -1,9 +1,11 @@
 <template>
   <div class="shortcut-strip">
     <button v-for="item in items" :key="item.path || item.tab" type="button" @click="$emit('select', item)">
-      <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path :d="paths[item.tab || item.icon] || paths.domains" />
-      </svg>
+      <i class="tile" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path :d="paths[item.tab || item.icon] || paths.domains" />
+        </svg>
+      </i>
       <span>{{ item.title }}</span>
       <small>{{ item.desc }}</small>
     </button>
@@ -35,19 +37,23 @@ export default {
 </script>
 
 <style scoped>
-.shortcut-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); grid-gap: 0 20px; }
+.shortcut-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-gap: 16px; }
 .shortcut-strip button {
   /* Older browsers ignore grid on <button>, so the icon is positioned instead. */
-  position: relative; min-width: 0; padding: 10px 8px 10px 42px; border: 0; border-radius: 4px; background: transparent; color: var(--c-ink); text-align: left; cursor: pointer;
+  position: relative; min-width: 0; min-height: 84px; padding: 18px 76px 18px 20px; border: 0; border-radius: var(--r-lg); background: var(--c-panel); box-shadow: var(--c-lift); color: var(--c-ink); font: inherit; text-align: left; cursor: pointer;
 }
-.shortcut-strip button:hover { background: var(--c-hover); }
-svg { position: absolute; top: 50%; left: 8px; margin-top: -11px; width: 22px; height: 22px; color: var(--c-muted); }
+.shortcut-strip button:hover .tile { background: var(--c-mark); color: #22242a; }
+.tile { position: absolute; top: 50%; right: 18px; width: 44px; height: 44px; margin-top: -22px; padding: 11px; border-radius: 14px; background: var(--c-tint); transition: background-color .12s; }
+.tile svg { display: block; width: 22px; height: 22px; }
 span, small { display: block; }
-span { font-size: 14px; font-weight: 600; line-height: 1.5; }
-small { overflow: hidden; color: var(--c-muted); font-size: 13px; line-height: 1.5; text-overflow: ellipsis; white-space: nowrap; }
+span { font-size: 16px; font-weight: 600; line-height: 1.5; }
+small { color: var(--c-muted); font-size: 13px; line-height: 1.5; }
 @media (max-width: 767px) {
-  .shortcut-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-gap: 0 8px; }
-  .shortcut-strip button { min-height: 48px; padding-left: 40px; }
-  small { display: none; }
+  .shortcut-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-gap: 12px; }
+  .shortcut-strip button { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; min-height: 0; padding: 16px; }
+  .tile { top: 16px; right: 16px; width: 38px; height: 38px; margin: 0; padding: 9px; border-radius: 12px; }
+  .tile svg { width: 20px; height: 20px; }
+  span { padding-right: 42px; line-height: 38px; }
+  small { margin-top: 4px; }
 }
 </style>

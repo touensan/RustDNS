@@ -77,7 +77,7 @@ export default {
   font-size: 12px;
   line-height: 20px;
   background: var(--brand-primary-soft);
-  border-radius: 6px;
+  border-radius: var(--r-md);
 }
 
 .batch-hint {

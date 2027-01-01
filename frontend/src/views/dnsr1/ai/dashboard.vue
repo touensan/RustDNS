@@ -388,7 +388,7 @@ export default {
   min-height: 112px;
   padding: 18px;
   border: 1px solid #e5e9f2;
-  border-radius: 8px;
+  border-radius: var(--r-md);
   background: #fff;
 }
 .ai-metric span,
@@ -411,7 +411,7 @@ export default {
   margin-bottom: 14px;
   padding: 14px;
   border: 1px solid #e5e9f2;
-  border-radius: 8px;
+  border-radius: var(--r-md);
   background: #fff;
 }
 .ai-section-head {
@@ -520,7 +520,7 @@ export default {
   margin-bottom: 12px;
   padding: 10px 12px;
   border: 1px solid #e5e9f2;
-  border-radius: 6px;
+  border-radius: var(--r-md);
   background: #f6f7f8;
   color: #344054;
   line-height: 1.6;

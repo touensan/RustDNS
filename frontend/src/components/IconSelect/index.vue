@@ -78,7 +78,7 @@ export default {
             padding: 0 5px;
             &:hover {
               background: #ececec;
-              border-radius: 5px;
+              border-radius: var(--r-sm);
             }
             .icon {
               flex-shrink: 0;
@@ -95,7 +95,7 @@ export default {
           }
           .icon-item.active {
             background: #ececec;
-            border-radius: 5px;
+            border-radius: var(--r-sm);
           }
         }
       }

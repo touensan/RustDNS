@@ -784,10 +784,8 @@ export default {
 .dnsr1-mobile-record-card {
   margin-bottom: 12px;
   padding: 13px 14px;
-  border: 1px solid var(--console-line);
-  border-radius: 6px;
-  background: var(--brand-surface);
-  box-shadow: none;
+  border-radius: var(--r-md);
+  background: var(--card-fill, var(--c-raised));
 }
 .dnsr1-mobile-record-field {
   display: flex;

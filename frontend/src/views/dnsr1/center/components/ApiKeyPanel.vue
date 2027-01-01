@@ -126,23 +126,23 @@ export default {
 </script>
 
 <style scoped>
-.api-key-panel { padding: 26px; border: 1px solid var(--c-line); border-radius: 6px; background: var(--brand-surface); }
+.api-key-panel { padding: 26px; border: 1px solid var(--c-line); border-radius: var(--r-md); background: var(--brand-surface); }
 .api-key-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
 .api-key-eyebrow { display: block; margin-bottom: 5px; color: var(--brand-muted); font-size: 12px; font-weight: 600; letter-spacing: 0; }
 .api-key-heading h3 { margin: 0 0 6px; color: var(--brand-text); font-size: 24px; }
 .api-key-heading p { margin: 0 0 18px; color: var(--brand-muted); }
-.api-key-switch { display: flex; align-items: center; gap: 11px; padding: 10px 13px; border-radius: 6px; background: var(--control-surface); color: var(--brand-text); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.api-key-switch { display: flex; align-items: center; gap: 11px; padding: 10px 13px; border-radius: var(--r-md); background: var(--control-surface); color: var(--brand-text); font-size: 13px; font-weight: 600; white-space: nowrap; }
 .api-key-guide { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 4px 0 20px; }
-.api-key-guide > div { display: flex; align-items: center; gap: 11px; min-width: 0; padding: 14px; border: 1px solid var(--console-line); border-radius: 6px; background: var(--control-surface); }
-.api-key-guide i { display: grid; place-items: center; flex: 0 0 34px; width: 34px; height: 34px; border-radius: 6px; background: var(--control-surface); color: var(--brand-muted); font-size: 16px; }
+.api-key-guide > div { display: flex; align-items: center; gap: 11px; min-width: 0; padding: 14px; border: 1px solid var(--console-line); border-radius: var(--r-md); background: var(--control-surface); }
+.api-key-guide i { display: grid; place-items: center; flex: 0 0 34px; width: 34px; height: 34px; border-radius: var(--r-md); background: var(--control-surface); color: var(--brand-muted); font-size: 16px; }
 .api-key-guide b, .api-key-guide small { display: block; }
 .api-key-guide b { color: var(--brand-text); font-size: 14px; }
 .api-key-guide small { overflow: hidden; color: var(--brand-muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 .api-key-value { margin-top: 16px; }
 .api-key-meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
-.api-key-meta span { padding: 14px; border-radius: 6px; background: var(--control-surface); color: var(--brand-muted); }
+.api-key-meta span { padding: 14px; border-radius: var(--r-md); background: var(--control-surface); color: var(--brand-muted); }
 .api-key-meta b { display: block; margin-bottom: 3px; color: var(--brand-text); font-size: 12px; }
-.api-key-empty { display: flex; align-items: center; gap: 13px; margin: 12px 0; padding: 16px; border-radius: 6px; background: var(--control-surface); color: var(--brand-muted); }
+.api-key-empty { display: flex; align-items: center; gap: 13px; margin: 12px 0; padding: 16px; border-radius: var(--r-md); background: var(--control-surface); color: var(--brand-muted); }
 .api-key-empty > i { color: var(--brand-muted); font-size: 25px; }
 .api-key-empty b { color: var(--brand-text); }
 .api-key-empty p { margin: 3px 0 0; color: var(--brand-muted); font-size: 13px; }

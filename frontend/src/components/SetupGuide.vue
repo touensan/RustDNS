@@ -47,13 +47,15 @@ export default {
 </script>
 
 <style scoped>
-.setup-guide { margin-bottom: 16px; padding: 18px 20px 8px; border: 1px solid var(--c-line); border-radius: 6px; background: var(--c-panel); }
+.setup-guide { margin-bottom: 20px; padding: 20px 24px 10px; border-radius: var(--r-lg); background: var(--c-panel); box-shadow: var(--c-lift); }
 header { display: flex; align-items: flex-start; justify-content: space-between; }
-h2 { margin: 0; font-size: 16px; font-weight: 600; }
+h2 { margin: 0; font-size: 17px; font-weight: 600; }
 p { margin: 3px 0 0; color: var(--c-muted); font-size: 14px; line-height: 1.6; }
-ol { margin: 10px 0 0; padding: 0; list-style: none; counter-reset: step; }
-li { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-top: 1px solid var(--c-line); counter-increment: step; }
-li > div { flex: 1; min-width: 0; padding: 0 14px 0 30px; position: relative; }
-li > div::before { content: counter(step) "."; position: absolute; left: 2px; top: 0; font-weight: 600; }
+ol { margin: 12px 0 0; padding: 0; list-style: none; counter-reset: step; }
+li { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; counter-increment: step; }
+li + li { border-top: 1px solid var(--c-line); }
+li > div { flex: 1; min-width: 0; padding: 0 14px 0 44px; position: relative; }
+li > div::before { content: counter(step); position: absolute; left: 0; top: 50%; width: 30px; height: 30px; margin-top: -15px; border-radius: 10px; background: var(--c-tint); font-weight: 600; line-height: 30px; text-align: center; }
 strong { font-weight: 600; }
+@media (max-width: 767px) { .setup-guide { padding: 18px 18px 8px; } }
 </style>

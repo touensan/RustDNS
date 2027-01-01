@@ -54,11 +54,11 @@
 
     <el-table v-loading="loading" :data="recordList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="48" align="center" />
-      <el-table-column label="ID" align="center" prop="id" width="70" />
-      <el-table-column label="用户" align="center" min-width="96" show-overflow-tooltip>
+      <el-table-column label="ID" align="center" prop="id" width="64" />
+      <el-table-column label="用户" align="center" min-width="86" show-overflow-tooltip>
         <template slot-scope="scope">{{ recordUserText(scope.row) }}</template>
       </el-table-column>
-      <el-table-column label="域名" align="center" prop="fqdn" min-width="200" show-overflow-tooltip>
+      <el-table-column label="域名" align="center" prop="fqdn" min-width="190" show-overflow-tooltip>
         <template slot-scope="scope">
           <button v-if="scope.row.fqdn" type="button" class="domain-open-link" @click.stop="openDomain(scope.row.fqdn)">
             <span>{{ scope.row.fqdn }}</span>
@@ -67,8 +67,8 @@
           <span v-else>-</span>
         </template>
       </el-table-column>
-      <el-table-column label="类型" align="center" prop="recordType" width="80" />
-      <el-table-column label="解析值" align="center" prop="recordValue" min-width="145" show-overflow-tooltip />
+      <el-table-column label="类型" align="center" prop="recordType" width="76" />
+      <el-table-column label="解析值" align="center" prop="recordValue" min-width="136" show-overflow-tooltip />
       <el-table-column label="状态" align="center" prop="status" width="106">
         <template slot-scope="scope">
           <el-tag :type="optionType(recordStatusOptions, scope.row.status)">{{ optionLabel(recordStatusOptions, scope.row.status) }}</el-tag>
@@ -1158,7 +1158,7 @@ export default {
   overflow: auto;
   padding: 12px 14px;
   border: 1px solid var(--console-line);
-  border-radius: 6px;
+  border-radius: var(--r-md);
   background: var(--control-surface);
   color: var(--brand-text);
   white-space: pre-wrap;

@@ -177,7 +177,7 @@ export default {
 .evidence-section { margin-bottom: 18px; }
 .evidence-section-title { margin-bottom: 10px; font-size: 14px; font-weight: 700; color: #172033; }
 .evidence-domain { margin-bottom: 10px; font-size: 16px; font-weight: 700; word-break: break-all; }
-.evidence-reason { padding: 14px 16px; border: 1px solid #e5e9f0; border-radius: 8px; background: #f6f7f8; line-height: 1.75; white-space: pre-wrap; word-break: break-word; }
+.evidence-reason { padding: 14px 16px; border: 1px solid #e5e9f0; border-radius: var(--r-md); background: #f6f7f8; line-height: 1.75; white-space: pre-wrap; word-break: break-word; }
 .evidence-grid-section { margin-top: 18px; }
 .evidence-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 18px; margin: 0; }
 .evidence-grid.compact { margin-top: 12px; }
@@ -189,7 +189,7 @@ export default {
 .evidence-bundle { margin-top: 12px; padding: 16px; border: 1px solid #dfe6ee; border-radius: 10px; background: #fff; }
 .bundle-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .bundle-no { margin-top: 4px; color: #909399; font-size: 12px; }
-.evidence-screenshot { display: block; width: 100%; max-height: 360px; margin-top: 14px; border: 1px solid #e5e9f0; border-radius: 8px; background: #f6f7f8; }
+.evidence-screenshot { display: block; width: 100%; max-height: 360px; margin-top: 14px; border: 1px solid #e5e9f0; border-radius: var(--r-md); background: #f6f7f8; }
 .artifact-collapse { margin-top: 12px; }
 .artifact-row { padding: 10px 0; border-bottom: 1px solid #eef1f5; }
 .artifact-row:last-child { border-bottom: 0; }
@@ -197,7 +197,7 @@ export default {
 .artifact-kind { flex: 0 0 auto; color: #606266; font-size: 11px; }
 .artifact-path { overflow: hidden; color: #138a72; text-overflow: ellipsis; white-space: nowrap; }
 .artifact-meta { margin-top: 5px; color: #909399; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; line-height: 1.5; word-break: break-all; }
-.legacy-note { padding: 14px 16px; border: 1px solid #f2d7a6; border-radius: 8px; background: #fff8e8; color: #8a5a10; line-height: 1.7; }
+.legacy-note { padding: 14px 16px; border: 1px solid #f2d7a6; border-radius: var(--r-md); background: #fff8e8; color: #8a5a10; line-height: 1.7; }
 @media (max-width: 640px) {
   .evidence-grid { grid-template-columns: 1fr; }
   .evidence-grid .span-full { grid-column: auto; }

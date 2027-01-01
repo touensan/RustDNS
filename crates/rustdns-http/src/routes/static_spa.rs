@@ -86,6 +86,12 @@ fn is_known_spa_history_route(path: &str) -> bool {
         || path.starts_with("system/user-auth/")
 }
 
+/// Public entry pages. Monitors and link previews often send `*/*` or no Accept header.
+pub async fn entry_page(state: State<AppState>, host: SiteHost, mut headers: HeaderMap) -> Response {
+    headers.insert(header::ACCEPT, header::HeaderValue::from_static("text/html"));
+    spa_page(state, host, headers).await
+}
+
 pub async fn spa_page(State(s): Shared, SiteHost(host):SiteHost, headers: HeaderMap) -> Response {
     if let Some(db)=s.billing.as_ref() && !host.is_empty() && !matches!(db.seo_scope(&host).await,Ok(Some(_))) {
         return error::missing().await;
@@ -124,7 +130,7 @@ pub async fn serve(State(s): Shared, SiteHost(host):SiteHost, method: Method, ur
     let dir = &s.config.public_dir;
     if !path.is_empty() && let Some(r) = asset(dir, path, gzip).await { return r; }
     if Path::new(path).extension().is_none() && !path.starts_with("static/")
-        && accepts(&headers, header::ACCEPT, "text/html")
+        && (matches!(path, "" | "forgot" | "portal") || accepts(&headers, header::ACCEPT, "text/html"))
         && let Some(r) = asset(dir, "index.html", gzip).await { return r; }
     error::missing().await
 }

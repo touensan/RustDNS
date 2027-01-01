@@ -125,7 +125,7 @@ RustSite 安装包包含 Linux x86_64 服务端、前端静态文件和 [安装�
 | `RUSTDNS_ORIGIN` | 公开主站的完整来源地址，用于按 Host 分站。部署时务必设置 |
 | `HOST`、`PORT` | 监听地址和端口。建议保留回环监听并由反向代理终止 TLS |
 | `PUBLIC_DIR`、`DATA_DIR` | 分别指向只读前端目录和持久化可写目录。数据目录包含会话签名密钥，须与公开目录分离 |
-| `RUSTDNS_REALNAME_KEYRING` | 启用实名功能所需的外置密钥文件路径，仅允许文件所有者读取，升级和回滚时须保留原密钥 |
+| `RUSTDNS_REALNAME_KEYRING` | 可选。实名信息加密密钥的外置文件路径，仅允许文件所有者读取。不设置时自动生成在 `DATA_DIR/secrets/realname.key`，备份时要和数据库一起保存 |
 | `RUSTDNS_WORKER_ENABLED` | 默认开启后台任务。在隔离迁移、回放或只读检查期间设置为 `false` |
 
 通过服务管理器注入敏感值。首次启动后检查 `GET /ready`，再访问 `/login` 登录。只信任明确配置的反向代理，代理应覆盖客户端传入的转发头。避免将项目根目录、密钥或业务数据暴露给 Web 服务器。

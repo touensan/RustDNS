@@ -1468,7 +1468,7 @@ export default {
 .metric-card {
   background: rgba(255, 255, 255, 0.86);
   border: 1px solid rgba(230, 232, 235, 0.88);
-  border-radius: 8px;
+  border-radius: var(--r-md);
   box-shadow: 0 18px 46px rgba(69, 73, 79, 0.08);
   backdrop-filter: blur(14px);
 }
@@ -1499,7 +1499,7 @@ export default {
   gap: 8px 14px;
   margin-top: 10px;
   padding: 9px 11px;
-  border-radius: 6px;
+  border-radius: var(--r-md);
   background: #f6f7f8;
   color: #526174;
   font-size: 13px;
@@ -1543,7 +1543,7 @@ export default {
     linear-gradient(145deg, rgba(255, 255, 255, 0.94) 0%, rgba(246, 247, 248, 0.86) 100%),
     linear-gradient(135deg, rgba(var(--tone-rgb), 0.045), rgba(255, 255, 255, 0));
   border: 1px solid rgba(230, 232, 235, 0.9);
-  border-radius: 8px;
+  border-radius: var(--r-md);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.98),
     0 12px 28px rgba(62, 82, 114, 0.08),
@@ -1584,7 +1584,7 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 8px;
+  border-radius: var(--r-md);
   font-size: 26px;
   background:
     linear-gradient(145deg, rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0.56)),
@@ -1656,7 +1656,7 @@ export default {
     flex-basis: 48px;
     width: 48px;
     height: 48px;
-    border-radius: 8px;
+    border-radius: var(--r-md);
     font-size: 23px;
   }
 
@@ -1684,7 +1684,7 @@ export default {
 .report-tabs {
   background: rgba(255, 255, 255, 0.78);
   border: 1px solid rgba(230, 232, 235, 0.88);
-  border-radius: 8px;
+  border-radius: var(--r-md);
   padding: 0 16px 16px;
   box-shadow: 0 20px 54px rgba(69, 73, 79, 0.07);
   backdrop-filter: blur(14px);
@@ -1831,7 +1831,7 @@ export default {
   margin-bottom: 10px;
   padding: 13px;
   border: 1px solid #e6e8eb;
-  border-radius: 8px;
+  border-radius: var(--r-md);
   background: #fff;
   box-shadow: 0 5px 16px rgba(41, 45, 51, 0.06);
 }
@@ -1864,7 +1864,7 @@ export default {
 .mobile-stat-grid > div {
   min-width: 0;
   padding: 8px 5px;
-  border-radius: 6px;
+  border-radius: var(--r-md);
   background: #f6f7f8;
   text-align: center;
 }

@@ -389,7 +389,7 @@ export default {
     cursor: pointer;
     width: 56px;
     height: 48px;
-    border-radius: 4px;
+    border-radius: var(--r-sm);
     background: #f0f2f5;
     border: 2px solid transparent;
   }

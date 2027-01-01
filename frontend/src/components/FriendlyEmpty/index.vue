@@ -31,7 +31,8 @@ export default {
 <style scoped>
 .dnsr1-friendly-empty {
   width: min(460px, calc(100vw - 64px));
-
+  max-width: 100%;
+  box-sizing: border-box;
   margin: 0 auto;
   padding: 28px 18px 22px;
   display: flex;

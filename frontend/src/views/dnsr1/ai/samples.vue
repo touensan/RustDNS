@@ -512,7 +512,7 @@ export default {
   font-size: 12px;
   line-height: 1.6;
   background: #f6f8fb;
-  border-radius: 6px;
+  border-radius: var(--r-md);
 }
 .editor-hint {
   margin-bottom: 8px;

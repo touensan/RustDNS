@@ -44,6 +44,9 @@ async fn run() -> Result<()> {
     let secret = config
         .load_or_init_jwt_secret()
         .map_err(|_| anyhow!("cannot initialize JWT secret"))?;
+    if rustdns_db::identity::init_keyring(&config.data_dir.join("secrets")).is_err() {
+        tracing::warn!("cannot prepare the identity encryption key, identity checks are unavailable");
+    }
     let repo = Arc::new(
         MySqlRepo::connect(&config.db)
             .await

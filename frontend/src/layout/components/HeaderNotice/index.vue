@@ -221,7 +221,7 @@ export default {
     line-height: 1.85;
     color: #2d3748;
     word-break: break-word;
-    img { max-width: 100%; border-radius: 4px; }
+    img { max-width: 100%; border-radius: var(--r-sm); }
     p { margin: 0 0 1em; }
     a { color: var(--brand-primary); text-decoration: underline; }
   }

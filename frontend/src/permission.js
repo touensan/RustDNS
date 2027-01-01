@@ -11,7 +11,7 @@ import { applySeoForRoute } from '@/utils/seo'
 
 NProgress.configure({ showSpinner: false })
 
-const whiteList = ['/', '/portal', '/login', '/register', '/forgot', '/maintenance', '/payment/return']
+const whiteList = ['/', '/portal', '/login', '/register', '/forgot', '/maintenance', '/payment/return', '/realname/return']
 const authEntryPaths = ['/login', '/register', '/forgot']
 
 const isWhiteList = (path) => {

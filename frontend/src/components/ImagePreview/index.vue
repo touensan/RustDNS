@@ -67,7 +67,7 @@ export default {
 
 <style lang="scss" scoped>
 .el-image {
-  border-radius: 5px;
+  border-radius: var(--r-sm);
   background-color: #ebeef5;
   box-shadow: 0 0 5px 1px #ccc;
   ::v-deep .el-image__inner {

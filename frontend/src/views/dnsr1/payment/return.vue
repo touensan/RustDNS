@@ -193,7 +193,7 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--control-surface);
+  background: var(--c-canvas);
   color: var(--brand-text);
 }
 
@@ -206,10 +206,9 @@ export default {
   position: relative;
   overflow: hidden;
   padding: 42px;
-  border: 1px solid rgba(205, 209, 214, .78);
-  border-radius: 6px;
+  border-radius: var(--r-lg);
   background: var(--brand-surface);
-  box-shadow: none;
+  box-shadow: var(--c-lift);
 }
 
 .payment-return-card > * {
@@ -220,7 +219,7 @@ export default {
 .payment-return-orb {
   width: 66px;
   height: 66px;
-  border-radius: 6px;
+  border-radius: var(--r-md);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -265,7 +264,7 @@ export default {
   margin-top: 26px;
   padding: 18px 20px;
   border: 1px solid var(--console-line);
-  border-radius: 6px;
+  border-radius: var(--r-md);
   background: var(--control-surface);
 }
 
@@ -306,7 +305,7 @@ export default {
 }
 
 .payment-return-actions ::v-deep .el-button {
-  border-radius: 4px;
+  border-radius: var(--r-sm);
   min-width: 118px;
   font-weight: 600;
 }
@@ -325,7 +324,6 @@ export default {
 
   .payment-return-card {
     padding: 28px 20px;
-    border-radius: 6px;
   }
 
   .payment-return-card h1 {

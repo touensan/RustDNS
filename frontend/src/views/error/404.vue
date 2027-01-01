@@ -39,8 +39,8 @@ export default {
   align-items: center;
   justify-content: center;
   padding: 28px;
-  background: #f2f3f5;
-  color: #172033;
+  background: var(--c-canvas);
+  color: var(--c-ink);
 }
 
 .not-found-panel {
@@ -51,9 +51,9 @@ export default {
   gap: 34px;
   align-items: center;
   padding: 42px;
-  border: 1px solid #e0e3e7;
-  border-radius: 8px;
-  background: #fff;
+  border-radius: var(--r-lg);
+  background: var(--c-panel);
+  box-shadow: var(--c-lift);
 }
 
 .not-found-mark {
@@ -61,15 +61,15 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 6px;
-  background: #f2f3f5;
+  border-radius: var(--r-md);
+  background: var(--c-sun);
 }
 
 .not-found-mark span {
   font-size: 62px;
   font-weight: 600;
   letter-spacing: 0;
-  color: var(--brand-primary);
+  color: var(--c-ink);
 }
 
 .not-found-copy {
@@ -78,7 +78,7 @@ export default {
 
 .not-found-kicker {
   margin-bottom: 10px;
-  color: var(--brand-primary-deep);
+  color: var(--c-muted);
   font-size: 14px;
   font-weight: 600;
 }
@@ -94,7 +94,7 @@ export default {
 .not-found-copy p {
   margin: 14px 0 0;
   max-width: 560px;
-  color: #65748a;
+  color: var(--c-muted);
   font-size: 15px;
   line-height: 1.8;
 }
@@ -102,10 +102,9 @@ export default {
 .not-found-path {
   margin-top: 18px;
   padding: 12px 14px;
-  border: 1px solid rgba(230, 232, 235, 0.92);
-  border-radius: 4px;
-  background: rgba(246, 247, 248, 0.84);
-  color: #6f7d91;
+  border-radius: var(--r-sm);
+  background: var(--c-raised);
+  color: var(--c-muted);
   font-size: 13px;
   line-height: 1.6;
   word-break: break-all;
@@ -126,20 +125,20 @@ export default {
   min-width: 118px;
   height: 42px;
   padding: 0 18px;
-  border-radius: 4px;
+  border-radius: var(--r-sm);
   font-weight: 600;
   text-decoration: none;
 }
 
 .not-found-primary {
-  color: #fff;
-  background: #252a31;
+  color: var(--c-on-solid);
+  background: var(--c-solid);
 }
 
 .not-found-secondary {
-  color: #292d33;
-  border: 1px solid rgba(205, 209, 214, 0.96);
-  background: rgba(255, 255, 255, 0.74);
+  color: var(--c-ink);
+  border: 1px solid var(--c-line-strong);
+  background: var(--c-panel);
 }
 
 @media (max-width: 760px) {
@@ -152,7 +151,6 @@ export default {
     grid-template-columns: 1fr;
     gap: 20px;
     padding: 24px;
-    border-radius: 8px;
   }
 
   .not-found-mark {

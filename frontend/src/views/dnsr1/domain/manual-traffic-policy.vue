@@ -295,7 +295,7 @@ body:has(.dnsr1-policy-dialog) .table-view-switch.is-floating { visibility: hidd
 .dnsr1-policy-canvas.is-expanded { height: min(44vh, 470px); }
 .dnsr1-policy-pan { display: flex; align-items: center; gap: 10px; color: #566a87; font-size: 12px; }
 .dnsr1-policy-pan input { flex: 1; min-width: 0; accent-color: #45494f; }
-.dnsr1-policy-point { min-height: 29px; gap: 4px 14px; padding: 4px 8px; border-radius: 6px; background: #f6f7f8; font-size: 12px; color: #3a526f; }
+.dnsr1-policy-point { min-height: 29px; gap: 4px 14px; padding: 4px 8px; border-radius: var(--r-md); background: #f6f7f8; font-size: 12px; color: #3a526f; }
 .dnsr1-policy-fields { margin-top: 12px; }
 .dnsr1-policy-fields label { display: flex; align-items: center; font-size: 13px; gap: 8px; }
 .dnsr1-policy-fields .el-input-number { width: 130px; }

@@ -132,7 +132,7 @@ export default {
       margin: 14px 0 0 14px;
       padding: 16px;
       transition: all 0.38s ease-out;
-      border-radius: 6px;
+      border-radius: var(--r-md);
     }
 
     .card-panel-icon {

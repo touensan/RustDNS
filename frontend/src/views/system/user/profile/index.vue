@@ -115,6 +115,7 @@ import userInfo from "./userInfo"
 import resetPwd from "./resetPwd"
 import { getUserProfile } from "@/api/system/user"
 import { getUserContext, latestUserRealname } from "@/api/dnsr1/userTenant"
+import { realnameProvider } from '@/utils/realname'
 
 export default {
   name: "Profile",
@@ -184,15 +185,7 @@ export default {
     },
     realnameProviderText() {
       const providerCode = (this.realnameResult && this.realnameResult.providerCode) || this.realnameConfig.providerCode
-      const map = {
-        MANUAL: "手动审核",
-        ALIPAY: "幻影接口",
-        HUANYING: "幻影接口",
-        HUANYING_ALIPAY: "幻影接口",
-        TENCENT: "腾讯云人脸核身",
-        TENCENT_FACEID: "腾讯云人脸核身"
-      }
-      return map[providerCode] || providerCode || "暂未配置"
+      return realnameProvider(providerCode).label || providerCode || "暂未配置"
     },
     realnameMaskedName() {
       return (this.realnameResult && this.realnameResult.realNameMasked) || this.realnameProfile.realNameMasked || "-"
@@ -261,7 +254,7 @@ export default {
 
 <style scoped>
 .profile-page {
-  background: var(--control-surface);
+  background: transparent;
   min-height: calc(100vh - 84px);
 }
 .profile-layout {
@@ -272,7 +265,7 @@ export default {
 .profile-card,
 .profile-editor-card {
   border: 1px solid var(--console-line);
-  border-radius: 6px;
+  border-radius: var(--r-md);
   background: var(--brand-surface);
   box-shadow: none;
 }

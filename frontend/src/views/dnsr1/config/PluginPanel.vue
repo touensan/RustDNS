@@ -204,7 +204,7 @@ export default {
 .platform-list p { padding:24px 0; text-align:center; }
 @media(max-width:600px) {
   .columns { display:none; }
-  .platform-row:not(.columns) { grid-template-columns:1fr auto; padding:14px 12px 6px; border:1px solid var(--rd-stroke); border-radius:6px; margin-bottom:10px; }
+  .platform-row:not(.columns) { grid-template-columns:1fr auto; padding:14px 12px 6px; border:1px solid var(--rd-stroke); border-radius: var(--r-md); margin-bottom:10px; }
   .actions { grid-column:1/-1; border-top:1px solid var(--rd-stroke); }
   .actions .el-button + .el-button { margin-left:18px; }
 }

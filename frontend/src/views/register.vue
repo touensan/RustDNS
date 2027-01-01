@@ -403,7 +403,7 @@ export default {
 }
 
 .register-form {
-  border-radius: 8px;
+  border-radius: var(--r-md);
   background: rgba(255, 255, 255, .80);
   border: 1px solid rgba(255, 255, 255, .86);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .88), 0 24px 70px rgba(24, 27, 32, .24);
@@ -416,7 +416,7 @@ export default {
     height: 42px;
     input {
       height: 42px;
-      border-radius: 8px;
+      border-radius: var(--r-md);
       border-color: rgba(132, 151, 174, .24);
       background: rgba(255, 255, 255, .72);
       color: #172033;
@@ -432,7 +432,7 @@ export default {
 }
 .register-form ::v-deep .el-button--primary {
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--r-md);
   background: linear-gradient(135deg, #45494f, #45494f);
   box-shadow: 0 14px 34px rgba(69, 73, 79, .30);
   font-weight: 900;
@@ -450,7 +450,7 @@ export default {
   width: 116px;
   height: 42px;
   padding: 0 12px;
-  border-radius: 8px;
+  border-radius: var(--r-md);
   border: 1px solid rgba(132, 151, 174, .26);
   background: rgba(255, 255, 255, .74);
   color: #526173;
@@ -508,7 +508,7 @@ export default {
 }
 .register-code-img {
   height: 42px;
-  border-radius: 8px;
+  border-radius: var(--r-md);
 }
 .register-notice-meta {
   margin-bottom: 12px;
@@ -520,7 +520,7 @@ export default {
   overflow: auto;
   padding: 14px 16px;
   border: 1px solid #e6e8eb;
-  border-radius: 8px;
+  border-radius: var(--r-md);
   background: #f6f7f8;
   color: #344054;
   line-height: 1.75;

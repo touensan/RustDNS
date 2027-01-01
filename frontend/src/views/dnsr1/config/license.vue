@@ -282,7 +282,7 @@ export default {
 .status-hero.is-frozen .status-dot, .status-hero.is-configuration_error .status-dot, .status-hero.is-cloud_restricted .status-dot { background: #ef4444; box-shadow: 0 0 0 7px rgba(239, 68, 68, .1); }
 .status-alert { margin-top: 12px; }
 .summary-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 14px 0; }
-.summary-grid > div { min-width: 0; padding: 14px; border: 1px solid #e5e7eb; border-radius: 8px; background: #fff; }
+.summary-grid > div { min-width: 0; padding: 14px; border: 1px solid #e5e7eb; border-radius: var(--r-md); background: #fff; }
 .summary-grid span, .summary-grid strong, .summary-grid em { display: block; }
 .summary-grid span { color: #64748b; font-size: 12px; }
 .summary-grid strong { margin: 7px 0 5px; overflow: hidden; color: #181b20; font-size: 16px; text-overflow: ellipsis; white-space: nowrap; }
@@ -298,7 +298,7 @@ export default {
 .privacy-note { margin-top: 15px; padding: 10px 12px; border-radius: 7px; color: #475569; background: #f6f7f8; font-size: 12px; line-height: 1.6; }
 .privacy-note i { margin-right: 4px; color: #10b981; }
 .entitlement-list { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; color: #94a3b8; font-size: 12px; }
-.license-term-note { margin: 12px 0 0; padding: 10px 12px; border-radius: 8px; background: #f0f9eb; color: #4b6b3c; font-size: 12px; line-height: 1.65; }
+.license-term-note { margin: 12px 0 0; padding: 10px 12px; border-radius: var(--r-md); background: #f0f9eb; color: #4b6b3c; font-size: 12px; line-height: 1.65; }
 .cloud-card { margin-top: 12px; }
 .cloud-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
 .cloud-grid > div { min-width: 0; padding: 11px 12px; border-radius: 7px; background: #f6f7f8; }

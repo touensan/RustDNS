@@ -249,7 +249,7 @@ export default {
 .result-card,
 .log-card {
   margin-bottom: 16px;
-  border-radius: 8px;
+  border-radius: var(--r-md);
 }
 .test-head,
 .result-head {
@@ -289,7 +289,7 @@ pre {
   margin: 0 0 10px;
   padding: 10px;
   background: #f6f7f8;
-  border-radius: 6px;
+  border-radius: var(--r-md);
   color: #3b475d;
 }
 </style>

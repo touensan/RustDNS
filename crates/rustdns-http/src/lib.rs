@@ -59,9 +59,9 @@ pub fn build_router(state: AppState) -> Router {
     }
     Router::new()
         .route("/ready", get(static_spa::ready))
-        .route("/login", get(static_spa::spa_page))
-        .route("/register", get(static_spa::spa_page))
-        .route("/forgot-password", get(static_spa::spa_page))
+        .route("/login", get(static_spa::entry_page))
+        .route("/register", get(static_spa::entry_page))
+        .route("/forgot-password", get(static_spa::entry_page))
         .route("/system/user", get(static_spa::spa_page))
         .route("/system/dept", get(static_spa::spa_page))
         .route("/system/post", get(static_spa::spa_page))

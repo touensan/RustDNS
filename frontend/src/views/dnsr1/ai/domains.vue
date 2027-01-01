@@ -644,7 +644,7 @@ export default {
   display: inline-block;
   margin-right: 6px;
   padding: 0 6px;
-  border-radius: 4px;
+  border-radius: var(--r-sm);
   background: #f2f4f7;
   color: #667085;
   font-size: 12px;
@@ -684,7 +684,7 @@ export default {
   margin: 0;
   padding: 14px;
   border: 1px solid #e5e9f2;
-  border-radius: 6px;
+  border-radius: var(--r-md);
   background: #f6f7f8;
   color: #344054;
   white-space: pre-wrap;
@@ -754,7 +754,7 @@ export default {
     min-width: 0;
     padding: 12px;
     border: 1px solid #e5e9f2;
-    border-radius: 8px;
+    border-radius: var(--r-md);
     background: #fff;
   }
   .domain-card-head,

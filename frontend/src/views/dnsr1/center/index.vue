@@ -1,40 +1,32 @@
 <template>
   <div class="app-container dnsr1-center">
-    <el-row v-if="activeTab === 'dashboard'" :gutter="16" class="mb16 account-overview-strip">
-      <el-col :xs="24" :sm="12" :md="6">
-        <el-card shadow="never" class="metric-card">
-          <div class="metric-label">积分余额</div>
-          <div class="metric-value">{{ formatPoints(account.balance) }}</div>
-        </el-card>
-      </el-col>
-      <el-col :xs="24" :sm="12" :md="6">
-        <el-card shadow="never" class="metric-card">
-          <div class="metric-label">解析数量</div>
-          <div class="metric-value">{{ recordTotal }}</div>
-        </el-card>
-      </el-col>
-      <el-col :xs="24" :sm="12" :md="6">
-        <el-card shadow="never" class="metric-card">
-          <div class="metric-label">会员组</div>
-          <div class="metric-value text">{{ context.memberGroup && context.memberGroup.groupName || '默认会员' }}</div>
-        </el-card>
-      </el-col>
-      <el-col :xs="24" :sm="12" :md="6">
-        <el-card shadow="never" class="metric-card">
-          <div class="metric-label">用户名</div>
-          <div class="metric-value text">{{ currentAccount }}</div>
-        </el-card>
-      </el-col>
-    </el-row>
+    <section v-if="activeTab === 'dashboard'" class="account-hero" aria-label="账户概览">
+      <div class="balance-card">
+        <svg class="balance-sky" viewBox="0 0 200 120" aria-hidden="true">
+          <circle class="sun" cx="138" cy="38" r="26" />
+          <path class="cloud" d="M52 112a24 24 0 0 1 2-48 34 34 0 0 1 64-10 27 27 0 0 1 40 18 20 20 0 0 1 4 40z" />
+        </svg>
+        <span>积分余额</span>
+        <strong>{{ formatPoints(account.balance) }}</strong>
+        <div class="balance-actions">
+          <el-button type="primary" icon="el-icon-plus" @click="goConsoleTab('domains')">添加解析</el-button>
+          <el-button @click="goConsoleTab('recharge')">购买积分</el-button>
+        </div>
+      </div>
+      <div class="stat-card">
+        <span>我的解析</span>
+        <strong>{{ recordTotal }}<small>条</small></strong>
+      </div>
+      <div class="stat-card">
+        <span>会员组</span>
+        <strong class="is-text">{{ context.memberGroup && context.memberGroup.groupName || '默认会员' }}</strong>
+      </div>
+    </section>
 
-    <el-tabs v-model="activeTab" :class="{ 'overview-tabs': activeTab === 'dashboard' }" type="border-card">
+    <el-tabs v-model="activeTab" :class="['tab-' + activeTab, { 'overview-tabs': activeTab === 'dashboard' }]" type="border-card">
       <el-tab-pane lazy label="控制台" name="dashboard">
-        <el-card shadow="never" class="console-panel">
-          <div class="shortcut-heading">
-            <strong>常用服务</strong>
-          </div>
-          <console-shortcuts :items="visibleConsoleActions" @select="goConsoleTab($event.tab)" />
-        </el-card>
+        <h2 class="block-title">常用功能</h2>
+        <console-shortcuts :items="visibleConsoleActions" @select="goConsoleTab($event.tab)" />
         <el-row :gutter="16">
           <el-col :xs="24" :lg="16">
             <el-card shadow="never" class="console-panel">
@@ -47,7 +39,7 @@
                   暂无解析
                   <el-button type="text" @click="goConsoleTab('domains')">选择域名，创建第一条解析 →</el-button>
                 </div>
-                <el-table-column label="完整域名" prop="fqdn" min-width="200" show-overflow-tooltip>
+                <el-table-column key="fqdn" label="完整域名" prop="fqdn" min-width="160" show-overflow-tooltip>
                   <template slot-scope="scope">
                     <button v-if="scope.row.fqdn" type="button" class="domain-open-link" @click.stop="openDomain(scope.row.fqdn)">
                       <span>{{ scope.row.fqdn }}</span>
@@ -56,11 +48,11 @@
                     <span v-else>-</span>
                   </template>
                 </el-table-column>
-                <el-table-column label="类型" prop="recordType" width="80" align="center" />
-                <el-table-column label="状态" prop="status" width="90" align="center">
+                <el-table-column v-if="!isMobileViewport" key="type" label="类型" prop="recordType" width="80" align="center" />
+                <el-table-column key="status" label="状态" prop="status" width="90" align="center">
                   <template slot-scope="scope"><el-tag :type="optionType(statusOptions, scope.row.status)">{{ optionLabel(statusOptions, scope.row.status) }}</el-tag></template>
                 </el-table-column>
-                <el-table-column label="到期时间" prop="expireTime" width="110" align="center">
+                <el-table-column v-if="!isMobileViewport" key="expire" label="到期时间" prop="expireTime" width="110" align="center">
                   <template slot-scope="scope"><span :title="parseTime(scope.row.expireTime)">{{ parseTime(scope.row.expireTime, '{y}-{m}-{d}') }}</span></template>
                 </el-table-column>
               </el-table>
@@ -137,17 +129,18 @@
             <div class="auth-card-copy">
               <div class="auth-card-title">{{ realnameActionTitle }}</div>
               <div class="auth-card-desc">
-                外部 H5 无法直接完成支付宝身份核验，手机端请唤起支付宝继续；电脑端可用手机扫码。
+                {{ realnameActionDesc }}
               </div>
               <div class="auth-card-actions">
-                <el-button type="primary" icon="el-icon-mobile-phone" @click="openAlipayCertify">打开支付宝认证</el-button>
-                <el-button plain icon="el-icon-link" @click="openAuthUrl">打开认证链接</el-button>
+                <el-button v-if="realnameOpenMode === 'alipay'" type="primary" icon="el-icon-mobile-phone" @click="openAlipayCertify">打开支付宝认证</el-button>
+                <el-button v-if="realnameOpenMode === 'here'" type="primary" icon="el-icon-camera" @click="enterAuthUrl">打开认证页</el-button>
+                <el-button v-else plain icon="el-icon-link" @click="openAuthUrl">{{ realnameOpenMode === 'alipay' ? '打开认证链接' : '打开认证页' }}</el-button>
                 <el-button plain icon="el-icon-refresh" :loading="realnameQuerying" :disabled="realnameSubmitting" @click="queryRealname">查询结果</el-button>
               </div>
             </div>
             <button v-if="realnameQrDataUrl" type="button" class="auth-qr-button" @click="openAlipayCertify">
               <img :src="realnameQrDataUrl" alt="实名认证二维码">
-              <span>点击或扫码</span>
+              <span>{{ realnameOpenMode === 'scan' ? '微信扫码' : '点击或扫码' }}</span>
             </button>
           </div>
           <el-form
@@ -158,6 +151,12 @@
             label-width="86px"
             class="realname-form"
           >
+            <el-form-item v-if="realnameConfigs.length > 1" label="认证方式">
+              <el-radio-group :value="realnameConfig.providerCode" class="realname-methods" @input="realnameChoice = $event">
+                <el-radio v-for="item in realnameConfigs" :key="item.providerCode" :label="item.providerCode">{{ realnameMethodLabel(item) }}</el-radio>
+              </el-radio-group>
+            </el-form-item>
+            <p v-if="realnameMethodHint" class="realname-method-hint">{{ realnameMethodHint }}</p>
             <el-row :gutter="12">
               <el-col :xs="24" :md="8">
                 <el-form-item label="姓名" prop="realName">
@@ -182,11 +181,6 @@
               </el-col>
             </el-row>
           </el-form>
-          <div v-if="realnameResult.faceIdToken" class="realname-token-line">
-            <el-input v-model="realnameResult.faceIdToken" readonly>
-              <template slot="prepend">FaceIdToken</template>
-            </el-input>
-          </div>
         </div>
       </el-tab-pane>
 
@@ -444,8 +438,8 @@
         </div>
         <div v-if="recordNoticeHtml" ref="recordNotice" class="notice-html" v-html="recordNoticeHtml"></div>
         <el-table v-loading="recordLoading" :data="recordList">
-          <el-table-column label="解析ID" prop="id" width="80" align="center" />
-          <el-table-column label="完整域名" prop="fqdn" min-width="210" show-overflow-tooltip>
+          <el-table-column label="解析ID" prop="id" width="74" align="center" />
+          <el-table-column label="完整域名" prop="fqdn" min-width="200" show-overflow-tooltip>
             <template slot-scope="scope">
               <button v-if="scope.row.fqdn" type="button" class="domain-open-link" @click.stop="openDomain(scope.row.fqdn)">
                 <span>{{ scope.row.fqdn }}</span>
@@ -455,8 +449,8 @@
             </template>
           </el-table-column>
           <el-table-column label="类型" prop="recordType" width="80" align="center" />
-          <el-table-column label="解析值" prop="recordValue" :formatter="pagesValue" min-width="180" show-overflow-tooltip />
-          <el-table-column label="状态" prop="status" width="130" align="center">
+          <el-table-column label="解析值" prop="recordValue" :formatter="pagesValue" min-width="134" show-overflow-tooltip />
+          <el-table-column label="状态" prop="status" width="96" align="center">
             <template slot-scope="scope">
               <div class="record-status-cell">
                 <el-tag :type="optionType(statusOptions, scope.row.status)">{{ optionLabel(statusOptions, scope.row.status) }}</el-tag>
@@ -469,7 +463,7 @@
               </div>
             </template>
           </el-table-column>
-          <el-table-column label="同步" prop="syncStatus" width="120" align="center">
+          <el-table-column label="同步" prop="syncStatus" width="90" align="center">
             <template slot-scope="scope">
               <div class="record-status-cell">
                 <span>{{ formatSyncStatus(scope.row.syncStatus) }}</span>
@@ -485,7 +479,7 @@
           <el-table-column label="到期时间" prop="expireTime" width="110" align="center">
             <template slot-scope="scope"><span :title="parseTime(scope.row.expireTime)">{{ parseTime(scope.row.expireTime, '{y}-{m}-{d}') }}</span></template>
           </el-table-column>
-          <el-table-column label="操作" fixed="right" align="center" width="176" class-name="small-padding fixed-width">
+          <el-table-column label="操作" fixed="right" align="center" width="168" class-name="small-padding fixed-width">
             <template slot-scope="scope">
               <el-button size="mini" type="text" icon="el-icon-edit" @click="openRecordEdit(scope.row)">修改</el-button>
               <el-button size="mini" type="text" icon="el-icon-time" @click="openRenew(scope.row)">续费</el-button>
@@ -846,6 +840,7 @@ import { optionLabel, optionType, recordStatusOptions, riskLevelOptions, ledgerD
 import { formatAmount, formatBizType, formatPoints, sanitizeLegacyText } from '@/utils/dnsr1Format'
 import { markIntentionalNavigation } from '@/utils/request'
 import QRCode from 'qrcode'
+import { aliyunDeviceInfo, realnameProvider } from '@/utils/realname'
 import RainyunRewardCenter from './components/RainyunRewardCenter.vue'
 import '@/assets/styles/whiteyun-pages.css'
 import { pagesRecordMixin } from '@/api/dnsr1/pages'
@@ -899,6 +894,7 @@ export default {
       realnameResult: {},
       realnameQrDataUrl: '',
       realnameForm: { realName: '', idCard: '' },
+      realnameChoice: '',
       userConfig: {},
       customPointsEnabled: '0',
       customPointsSaving: false,
@@ -985,7 +981,6 @@ export default {
         { tab: 'pages', title: '静态托管', desc: '管理静态测试页和发布状态', icon: 'el-icon-cloudy' },
         { tab: 'realname', title: '实名认证', desc: '发起或查询认证', icon: 'el-icon-user-solid' },
         { tab: 'rewards', title: '兑换积分', desc: '使用兑换码领取积分', icon: 'el-icon-present' },
-        { tab: 'recharge', title: '购买积分', desc: '选择套餐并发起支付', icon: 'el-icon-wallet' },
         { tab: 'ledger', title: '使用记录', desc: '查看充值和消费流水', icon: 'el-icon-document' },
         { tab: 'message', title: '消息通知', desc: '查看平台提醒和公告', icon: 'el-icon-message' }
       ]
@@ -1008,22 +1003,25 @@ export default {
       const profile = this.context.profile || {}
       return profile.realnameStatus === 1
     },
+    realnameConfigs() {
+      return this.context.realnameConfigs || []
+    },
     realnameConfig() {
-      return this.context.realnameConfig || {}
+      return this.realnameConfigs.find(item => item.providerCode === this.realnameChoice) || this.context.realnameConfig || {}
+    },
+    activeRealnameProvider() {
+      // A started check keeps its own provider even if the visitor picks another one.
+      return (this.realnameResult.autoQuery && this.realnameResult.providerCode) || this.realnameConfig.providerCode
+    },
+    realnameMethodHint() {
+      return realnameProvider(this.realnameConfig.providerCode).hint || ''
     },
     realnameEnabled() {
       return Number(this.realnameConfig.enabled || 0) === 1 && this.realnameConfig.status === '0'
     },
     realnameProviderText() {
-      const map = {
-        MANUAL: '手动审核',
-        ALIPAY: '幻影接口',
-        HUANYING: '幻影接口',
-        HUANYING_ALIPAY: '幻影接口',
-        TENCENT: '腾讯云人脸核身',
-        TENCENT_FACEID: '腾讯云人脸核身'
-      }
-      return map[this.realnameConfig.providerCode] || this.realnameConfig.providerCode || '-'
+      const code = this.activeRealnameProvider
+      return realnameProvider(code).label || code || '-'
     },
     realnameStatusClass() {
       const status = Number((this.context.profile || {}).realnameStatus || this.realnameResult.status || 0)
@@ -1056,15 +1054,22 @@ export default {
     realnameAuthUrl() {
       return this.realnameResult.authUrl || ''
     },
-    isAlipayRealnameProvider() {
-      return ['ALIPAY', 'HUANYING', 'HUANYING_ALIPAY'].indexOf(this.realnameConfig.providerCode) > -1
+    realnameOpenMode() {
+      return realnameProvider(this.activeRealnameProvider).open
     },
     alipayCertifyUrl() {
-      if (!this.realnameAuthUrl) return ''
+      if (!this.realnameAuthUrl || this.realnameOpenMode !== 'alipay') return ''
       return 'alipays://platformapi/startapp?appId=20000067&url=' + encodeURIComponent(this.realnameAuthUrl)
     },
     realnameActionTitle() {
-      return this.isAlipayRealnameProvider ? '支付宝端内认证' : '继续完成认证'
+      return { alipay: '支付宝端内认证', scan: '用微信扫码，完成人脸核验' }[this.realnameOpenMode] || '继续完成人脸核验'
+    },
+    realnameActionDesc() {
+      return {
+        alipay: '手机端请唤起支付宝继续；电脑端可用手机扫码。',
+        scan: '用手机微信扫描二维码，按提示操作。已经在手机上时，直接打开认证页。',
+        here: '请允许认证页使用摄像头，完成后会自动返回。这个链接只能在当前设备使用，30 分钟内有效。'
+      }[this.realnameOpenMode] || ''
     },
     realnameAlertType() {
       const status = Number(this.realnameResult.status)
@@ -1371,7 +1376,8 @@ export default {
         this.$router.replace({ path: '/account/profile', query: { tab: 'api', section: 'cli', grant, help } }).catch(() => {})
         return
       }
-      const tab = this.$route.meta.service || this.$route.query.tab
+      // The menu adds ?tab=, direct links such as the face check return do not.
+      const tab = this.$route.meta.service || this.$route.query.tab || (this.$route.path === '/account/realname' ? 'realname' : '')
       const tabs = this.isRestrictedRole
         ? this.restrictedAllowedTabs
         : ['dashboard', 'domains', 'records', 'registration', 'pages', 'realname', 'recharge', 'rewards', 'ledger', 'message']
@@ -1393,8 +1399,12 @@ export default {
       }
       return map[tab] || this.$route.path
     },
+    realnameMethodLabel(item) {
+      return realnameProvider(item.providerCode).label || item.providerCode
+    },
     refreshRealnameQr() {
-      const content = this.alipayCertifyUrl || this.realnameAuthUrl
+      // Alibaba Cloud ties the page to this device, so it must not be scanned by another one.
+      const content = this.realnameOpenMode === 'here' ? '' : this.alipayCertifyUrl || this.realnameAuthUrl
       if (!content) {
         this.realnameQrDataUrl = ''
         return
@@ -1421,6 +1431,10 @@ export default {
         return
       }
       this.openAuthUrl()
+    },
+    enterAuthUrl() {
+      markIntentionalNavigation()
+      window.location.href = this.realnameAuthUrl
     },
     openAuthUrl() {
       if (!this.realnameAuthUrl) return
@@ -1730,7 +1744,12 @@ export default {
         message: () => this.getMessages()
       }
       if (tab === 'realname') {
-        this.getLatestRealname().catch(() => {})
+        this.getLatestRealname().then(() => {
+          // Back from the hosted page: ask for the result at once.
+          if (!this.$route.query.checked || !this.realnameResult.autoQuery) return
+          this.$router.replace('/account/realname').catch(() => {})
+          this.queryRealname()
+        }).catch(() => {})
         return
       }
       if (!loaders[tab] || this.tabDataRequests[tab]) return
@@ -1990,11 +2009,17 @@ export default {
         this.realnameError = ''
         this.stopRealnameTimer()
         this.realnameSubmitting = true
-        startUserRealname(this.realnameForm).then(response => {
+        const providerCode = this.realnameConfig.providerCode
+        const device = providerCode === 'ALIYUN_FACE' ? aliyunDeviceInfo() : Promise.resolve()
+        device.then(meta => startUserRealname({ ...this.realnameForm, providerCode, meta })).then(response => {
           this.realnameResult = response.data || {}
           this.realnameForm = { realName: '', idCard: '' }
           this.refreshRealnameQr()
-          this.$modal.msgSuccess(this.realnameResult.message || '实名认证已发起')
+          if (Number(this.realnameResult.status) === 2) {
+            this.$modal.msgWarning('姓名和身份证号不一致，请核对后重新提交')
+          } else {
+            this.$modal.msgSuccess(this.realnameResult.message || '实名认证已发起')
+          }
           this.refreshContext().catch(() => {})
         }).catch(error => {
           this.realnameError = this.realnameRequestError(error, false)
@@ -2010,8 +2035,7 @@ export default {
       this.stopRealnameTimer()
       this.realnameQuerying = true
       queryUserRealname({
-        verifyId: this.realnameResult.verifyId,
-        faceIdToken: this.realnameResult.faceIdToken
+        verifyId: this.realnameResult.verifyId
       }).then(response => {
         const result = response.data || {}
         this.applyRealnameResult(result)
@@ -2034,7 +2058,7 @@ export default {
       const message = String((error && (error.message || error.msg)) || '')
       if (/timeout|超时|Network Error|50[234]/i.test(message)) {
         return querying
-          ? '查询暂未完成，认证入口已保留。请在支付宝完成认证后，稍后再次查询，无需重新发起。'
+          ? '查询暂未完成，认证入口已保留。请完成认证后，稍后再次查询，无需重新发起。'
           : '认证服务暂未响应，请稍后查询结果确认是否已受理，避免连续提交。'
       }
       return message || '认证服务暂时不可用，请稍后再试。'
@@ -2420,42 +2444,59 @@ export default {
 </script>
 
 <style scoped>
+.account-hero { display: grid; grid-template-columns: 2fr 1fr 1fr; grid-gap: 16px; margin-bottom: 24px; }
+.balance-card, .stat-card { position: relative; min-width: 0; padding: 20px 24px; border-radius: var(--r-lg); background: var(--c-panel); box-shadow: var(--c-lift); }
+.balance-card { overflow: hidden; background: var(--c-sun); }
+.balance-card > span, .stat-card > span { display: block; color: var(--c-muted); font-size: 14px; line-height: 1.5; }
+.balance-card > strong, .stat-card > strong { display: block; margin-top: 2px; overflow: hidden; color: var(--c-ink); font-size: 34px; font-weight: 700; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.stat-card { display: flex; flex-direction: column; justify-content: center; }
+.stat-card > strong { font-size: 30px; }
+.stat-card > strong.is-text { font-size: 22px; line-height: 39px; }
+.stat-card small { margin-left: 6px; color: var(--c-muted); font-size: 14px; font-weight: 400; }
+.balance-actions { position: relative; display: flex; flex-wrap: wrap; margin: 14px 0 0; }
+.balance-actions .el-button { margin: 0 10px 0 0; }
+/* The sun and cloud from the logo, flat and only on this one card. */
+.balance-sky { position: absolute; right: 8px; bottom: -6px; width: 190px; height: 114px; }
+.balance-sky .sun { fill: #ffd43b; }
+.balance-sky .cloud { fill: #fff; }
+html[data-console-mode="night"] .balance-sky { opacity: .2; }
+.block-title { margin: 0 0 12px 4px; color: var(--c-ink); font-size: 17px; font-weight: 600; line-height: 1.4; }
+.overview-tabs .shortcut-strip { margin-bottom: 20px; }
+.storefront-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; padding: 20px 24px; border-radius: var(--r-lg); background: var(--c-sun); }
+.storefront-title-row { display: flex; flex-wrap: wrap; align-items: center; }
+.storefront-title { margin-right: 20px; font-size: 20px; font-weight: 600; }
+.storefront-balance { text-align: right; }
+.storefront-balance span { display: block; color: var(--c-muted); font-size: 13px; }
+.storefront-balance strong { font-size: 26px; font-weight: 700; line-height: 1.3; }
+.package-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); grid-gap: 16px; }
+.package-card { display: flex; flex-wrap: wrap; align-items: center; align-content: space-between; padding: 20px; border-radius: var(--r-lg); background: var(--c-panel); box-shadow: var(--c-lift); }
+.package-icon { display: none; }
+.package-name { flex: 1 1 0%; min-width: 0; padding-right: 12px; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.package-amount { flex: none; text-align: right; }
+.package-amount small { display: none; }
+.package-amount strong { font-size: 20px; font-weight: 700; }
+.package-credit { order: 1; flex: 0 0 100%; margin: 10px 0 14px; }
+.package-credit strong { display: block; font-size: 18px; font-weight: 600; }
+.package-credit strong small { margin: 0 6px 0 4px; color: var(--c-muted); font-size: 13px; font-weight: 400; }
+.package-credit strong small:first-child { margin-left: 0; }
+.package-included-value, .package-test-note { display: inline-block; margin-top: 6px; padding: 2px 9px; border-radius: 7px; background: var(--c-warn-bg); color: var(--c-warn); font-size: 13px; line-height: 20px; }
+.package-pay-actions { order: 2; flex: 0 0 calc(100% + 8px); display: flex; flex-wrap: wrap; margin: 0 -8px -8px 0; }
+.package-pay-actions .pay-method-btn { flex: 1 1 auto; margin: 0 8px 8px 0; }
+.package-pay-disabled { margin-bottom: 8px; color: var(--c-muted); font-size: 13px; }
+.package-card .custom-points-input { order: 1; flex: 0 0 100%; width: 100%; margin: 12px 0 16px; }
+@media (max-width: 767px) {
+  .account-hero { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-gap: 12px; margin-bottom: 20px; }
+  .balance-card { grid-column: 1 / -1; }
+  .balance-card, .stat-card { padding: 18px; }
+  .stat-card > strong { font-size: 26px; }
+  .stat-card > strong.is-text { font-size: 19px; line-height: 34px; }
+  .balance-sky { right: -14px; width: 142px; height: 85px; }
+  .package-grid { grid-template-columns: 1fr; grid-gap: 12px; }
+  .storefront-head { margin-bottom: 12px; padding: 18px; }
+  .block-title { font-size: 18px; }
+}
 .dnsr1-center .mb16 {
   margin-bottom: 14px;
-}
-.metric-card {
-  min-height: 88px;
-  border-radius: 6px;
-  background: var(--brand-surface);
-  border-color: var(--console-line);
-  box-shadow: none;
-  transition: transform .22s cubic-bezier(.2, .8, .2, 1), box-shadow .22s cubic-bezier(.2, .8, .2, 1), border-color .22s cubic-bezier(.2, .8, .2, 1);
-}
-.metric-card:hover {
-  border-color: var(--console-line);
-  box-shadow: none;
-  transform: none;
-}
-.metric-card ::v-deep .el-card__body {
-  padding: 14px 16px;
-}
-.metric-label {
-  color: var(--brand-muted);
-  font-size: 12px;
-  font-weight: 600;
-}
-.metric-value {
-  margin-top: 6px;
-  color: var(--brand-text);
-  font-size: 22px;
-  font-weight: 600;
-  line-height: 1.2;
-}
-.metric-value.text {
-  font-size: 17px;
-}
-.metric-value.muted {
-  color: var(--brand-muted);
 }
 .toolbar-line {
   margin-bottom: 12px;
@@ -2494,13 +2535,14 @@ export default {
   gap: 8px;
   flex-wrap: wrap;
 }
+.toolbar-actions .el-button { margin-left: 0; }
 .notice-html {
   margin: 0 0 14px;
 }
 .notice-html ::v-deep .dnsr1-record-notice,
 .notice-html ::v-deep .dnsr1-payment-notice {
   padding: 12px 14px;
-  border-radius: 6px;
+  border-radius: var(--r-md);
   line-height: 1.7;
 }
 .notice-html ::v-deep .dnsr1-record-notice {
@@ -2595,7 +2637,7 @@ export default {
   overflow: auto;
   padding: 12px 14px;
   border: 1px solid var(--console-line);
-  border-radius: 6px;
+  border-radius: var(--r-md);
   background: var(--control-surface);
   color: var(--brand-text);
   white-space: pre-wrap;
@@ -2607,7 +2649,7 @@ export default {
 }
 .guide-section {
   border: 1px solid var(--console-line);
-  border-radius: 6px;
+  border-radius: var(--r-md);
   padding: 16px;
   background: var(--control-surface);
 }
@@ -2642,186 +2684,23 @@ export default {
   align-items: center;
   gap: 10px;
 }
-.storefront-head {
-  min-height: 78px;
-  margin-bottom: 16px;
-  padding: 14px 16px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 14px;
-  border: 1px solid rgba(210, 219, 232, .9);
-  border-radius: 6px;
-  background: var(--brand-surface);
-  box-shadow: none;
-}
-.storefront-kicker {
-  color: var(--brand-muted);
-  font-size: 12px;
-  font-weight: 600;
-}
-.storefront-title {
-  color: var(--brand-text);
-  font-size: 22px;
-  font-weight: 600;
-  line-height: 1.2;
-}
-.storefront-title-row {
-  margin-top: 5px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.storefront-balance,
 .custom-points-switch {
   min-height: 40px;
   padding: 6px 11px;
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  border-radius: 6px;
+  border-radius: var(--r-md);
   background: var(--brand-surface);
   box-shadow: none;
 }
 .custom-points-switch {
   min-height: 34px;
 }
-.storefront-balance span,
 .custom-points-switch span {
   color: var(--brand-muted);
   font-size: 12px;
   font-weight: 600;
-}
-.storefront-balance strong {
-  color: var(--brand-text);
-  font-size: 18px;
-}
-.package-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 10px;
-}
-.package-card {
-  position: relative;
-  min-width: 0;
-  min-height: 82px;
-  padding: 14px 16px;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  text-align: left;
-  border: 1px solid rgba(210, 219, 232, .92);
-  border-radius: 6px;
-  background: var(--brand-surface);
-  box-shadow: none;
-  color: inherit;
-  cursor: default;
-  transition: transform .22s cubic-bezier(.2, .8, .2, 1), box-shadow .22s cubic-bezier(.2, .8, .2, 1), border-color .22s cubic-bezier(.2, .8, .2, 1);
-}
-.package-card:hover {
-  border-color: rgba(69, 73, 79, .38);
-  box-shadow: none;
-  transform: none;
-}
-.package-icon {
-  width: 42px;
-  height: 42px;
-  flex: 0 0 42px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 6px;
-  background: var(--console-solid);
-  color: var(--console-on-solid);
-  font-size: 21px;
-  box-shadow: none;
-}
-.package-name {
-  width: 190px;
-  min-width: 150px;
-  color: var(--brand-text);
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1.35;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.package-credit {
-  width: 230px;
-  min-width: 180px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 4px;
-}
-.package-credit strong {
-  min-width: 0;
-  color: var(--brand-text);
-  font-size: 18px;
-  font-weight: 600;
-  letter-spacing: 0;
-  line-height: 1.2;
-}
-.package-credit strong small {
-  margin-left: 4px;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0;
-}
-.package-credit strong small:first-child {
-  margin-right: 5px;
-  margin-left: 0;
-  color: var(--brand-muted);
-}
-.package-test-result {
-  color: #c2414d !important;
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1.4;
-}
-.package-included-value,
-.package-test-note {
-  color: #8a6a2a;
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.25;
-}
-.package-amount {
-  min-width: 118px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 3px;
-  color: var(--brand-muted);
-  white-space: nowrap;
-}
-.package-amount small {
-  color: var(--brand-muted);
-  font-size: 12px;
-  font-weight: 600;
-}
-.package-amount strong {
-  color: var(--brand-text);
-  font-size: 15px;
-  font-weight: 600;
-}
-.package-pay-actions {
-  min-width: 0;
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.package-pay-disabled {
-  color: var(--brand-muted);
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
 }
 .pay-method-btn {
   width: 34px;
@@ -2856,17 +2735,11 @@ export default {
 .pay-method-qqpay {
   background: var(--console-solid);
 }
-.custom-package-card {
-  background: var(--control-surface);
-}
-.custom-points-input {
-  width: 170px;
-}
 .realname-panel,
 .domain-catalog-panel {
   padding: 24px;
   border: 1px solid rgba(210, 219, 232, .92);
-  border-radius: 6px;
+  border-radius: var(--r-md);
   background: var(--brand-surface);
   box-shadow: none;
 }
@@ -2877,7 +2750,7 @@ export default {
   grid-template-columns: 54px minmax(0, 1fr) auto;
   gap: 14px;
   align-items: center;
-  border-radius: 6px;
+  border-radius: var(--r-md);
   background: var(--brand-surface);
   border: 1px solid var(--console-line);
 }
@@ -2932,7 +2805,7 @@ export default {
   gap: 10px;
   align-items: flex-start;
   border: 1px solid var(--brand-border);
-  border-radius: 6px;
+  border-radius: var(--r-md);
   background: var(--control-surface);
   color: var(--brand-text);
   line-height: 1.8;
@@ -2951,7 +2824,7 @@ export default {
   min-height: 58px;
   padding: 10px 12px;
   border: 1px solid rgba(220, 228, 238, .9);
-  border-radius: 6px;
+  border-radius: var(--r-md);
   background: var(--control-surface);
 }
 .realname-summary-item span {
@@ -2979,7 +2852,7 @@ export default {
   gap: 16px;
   align-items: center;
   border: 1px solid var(--console-line);
-  border-radius: 6px;
+  border-radius: var(--r-md);
   background: var(--brand-surface);
 }
 .auth-card-title {
@@ -3002,7 +2875,7 @@ export default {
   width: 132px;
   padding: 10px;
   border: 1px solid var(--console-line);
-  border-radius: 6px;
+  border-radius: var(--r-md);
   background: var(--brand-surface);
   color: var(--brand-muted);
   cursor: pointer;
@@ -3024,16 +2897,24 @@ export default {
 .realname-form ::v-deep .el-form-item {
   margin-bottom: 12px;
 }
+.realname-methods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 0;
+  padding-top: 11px;
+}
+.realname-method-hint {
+  margin: 0 0 14px;
+  color: var(--brand-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
 .realname-actions {
   min-height: 40px;
   display: flex;
   align-items: flex-start;
   gap: 8px;
   flex-wrap: wrap;
-}
-.realname-result-line,
-.realname-token-line {
-  margin-top: 12px;
 }
 .domain-catalog-head {
   margin-bottom: 18px;
@@ -3043,7 +2924,7 @@ export default {
   justify-content: space-between;
   gap: 16px;
   border: 1px solid var(--console-line);
-  border-radius: 6px;
+  border-radius: var(--r-md);
   background: var(--brand-surface);
 }
 .domain-catalog-title {
@@ -3059,7 +2940,7 @@ export default {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 6px;
+  border-radius: var(--r-md);
   color: var(--console-on-solid);
   background: var(--console-solid);
   box-shadow: none;
@@ -3090,7 +2971,7 @@ export default {
 }
 .domain-catalog-search ::v-deep .el-input__inner {
   height: 40px;
-  border-radius: 6px;
+  border-radius: var(--r-md);
   font-size: 16px;
 }
 .domain-catalog-results {
@@ -3110,7 +2991,7 @@ export default {
   height: 30px;
   padding: 0 10px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--r-md);
   color: var(--brand-muted);
   background: transparent;
   cursor: pointer;
@@ -3153,7 +3034,7 @@ export default {
   min-width: 0;
   padding: 15px;
   border: 1px solid var(--console-line);
-  border-radius: 6px;
+  border-radius: var(--r-md);
   background: var(--brand-surface);
   box-shadow: none;
   transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
@@ -3229,7 +3110,7 @@ export default {
 .domain-price-grid > div {
   min-width: 0;
   padding: 9px 6px;
-  border-radius: 6px;
+  border-radius: var(--r-md);
   background: var(--control-surface);
   text-align: center;
 }
@@ -3427,7 +3308,7 @@ export default {
   gap: 16px;
   align-items: end;
   border: 1px solid rgba(210, 219, 232, .92);
-  border-radius: 6px;
+  border-radius: var(--r-md);
   background: var(--brand-surface);
   box-shadow: none;
 }
@@ -3482,7 +3363,7 @@ export default {
   overflow: auto;
   padding: 14px;
   border: 1px solid var(--console-line);
-  border-radius: 6px;
+  border-radius: var(--r-md);
   background: var(--brand-surface);
   color: var(--brand-text);
   line-height: 1.8;
@@ -3543,7 +3424,7 @@ export default {
   margin: -4px 0 16px;
   padding: 10px 12px;
   border: 1px solid #f5dab1;
-  border-radius: 6px;
+  border-radius: var(--r-md);
   background: #fdf6ec;
   color: #8a5a17;
   font-size: 13px;
@@ -3563,7 +3444,7 @@ export default {
   height: 40px;
   padding: 0 16px;
   border: 1px solid var(--console-line);
-  border-radius: 6px;
+  border-radius: var(--r-md);
   background: var(--brand-surface);
   color: var(--brand-text);
   font-size: 15px;
@@ -3592,7 +3473,7 @@ export default {
   height: 34px;
   padding: 0 12px;
   border-left: 1px solid var(--console-line);
-  border-radius: 6px !important;
+  border-radius: var(--r-md) !important;
   font-size: 13px;
   font-weight: 600;
   line-height: 32px;
@@ -3604,7 +3485,7 @@ export default {
   margin: -2px 0 14px 110px;
   padding: 10px 12px;
   border: 1px solid rgba(121, 139, 166, 0.18);
-  border-radius: 6px;
+  border-radius: var(--r-md);
   background: var(--brand-surface);
   color: var(--brand-muted);
 }
@@ -3623,14 +3504,6 @@ export default {
 .dnsr1-center ::v-deep .el-tabs--border-card > .el-tabs__header {
   display: none;
 }
-.shortcut-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 14px;
-}
-.shortcut-heading label { font-size: 13px; color: var(--brand-muted); }
-.shortcut-heading .el-switch { margin-left: 6px; }
 .exchange-spotlight {
   margin: 0 0 12px;
   padding: 10px 12px;
@@ -3639,7 +3512,7 @@ export default {
   align-items: center;
   gap: 10px;
   border: 1px solid rgba(69, 73, 79, .28);
-  border-radius: 6px;
+  border-radius: var(--r-md);
   background: var(--control-surface);
   box-shadow: none;
 }
@@ -3649,7 +3522,7 @@ export default {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 6px;
+  border-radius: var(--r-md);
   background: var(--console-solid);
   color: var(--console-on-solid);
   font-size: 18px;
@@ -3683,7 +3556,7 @@ export default {
   align-items: center;
   justify-content: center;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--r-md);
   background: transparent;
   color: var(--brand-muted);
   cursor: pointer;
@@ -3715,7 +3588,7 @@ export default {
 }
 .console-panel {
   margin-bottom: 14px;
-  border-radius: 6px;
+  border-radius: var(--r-md);
 }
 .console-panel-head {
   display: flex;
@@ -3796,7 +3669,7 @@ export default {
   margin: 0 16px 14px;
   padding: 12px 14px;
   border: 1px solid var(--console-line);
-  border-radius: 6px;
+  border-radius: var(--r-md);
   background: var(--control-surface);
   color: var(--brand-text);
   line-height: 1.75;
@@ -3824,7 +3697,7 @@ export default {
   overflow: auto;
   padding: 14px 16px;
   border: 1px solid var(--console-line);
-  border-radius: 6px;
+  border-radius: var(--r-md);
   background: var(--control-surface);
   color: var(--brand-text);
   line-height: 1.75;
@@ -3864,31 +3737,6 @@ export default {
   }
 }
 @media (max-width: 640px) {
-  .account-overview-strip {
-    margin: 0 0 16px !important;
-    padding: 8px 16px;
-    border: 1px solid var(--console-line);
-    border-radius: 6px;
-    background: var(--brand-surface);
-    box-shadow: none;
-  }
-  .account-overview-strip ::v-deep .el-col {
-    padding-left: 0 !important;
-    padding-right: 0 !important;
-  }
-  .account-overview-strip .metric-card {
-    min-height: 72px;
-    margin: 0;
-    border: 0;
-    border-bottom: 1px solid var(--console-line);
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-  }
-  .account-overview-strip ::v-deep .el-col:last-child .metric-card {
-    border-bottom: 0;
-  }
-  .storefront-head,
   .self-check-panel {
     grid-template-columns: 1fr;
     align-items: stretch;
@@ -3896,7 +3744,7 @@ export default {
   .realname-panel,
   .domain-catalog-panel {
     padding: 14px;
-    border-radius: 6px;
+    border-radius: var(--r-md);
   }
   .realname-hero,
   .realname-auth-card,
@@ -4038,106 +3886,12 @@ export default {
   .domain-catalog-grid.is-list .domain-card-main > .domain-chip {
     display: none;
   }
-  .storefront-balance,
   .custom-points-switch {
     justify-content: space-between;
-  }
-  .storefront-head {
-    padding: 14px;
-    border-radius: 6px;
-  }
-  .storefront-title-row {
-    align-items: stretch;
-  }
-  .storefront-title {
-    font-size: 20px;
-  }
-  .storefront-balance {
-    width: 100%;
-  }
-  .package-grid {
-    grid-template-columns: 1fr;
-    gap: 11px;
-  }
-  .package-card {
-    min-height: 0;
-    padding: 14px;
-    display: grid;
-    grid-template-columns: 42px minmax(0, 1fr) auto;
-    gap: 11px 12px;
-    border-radius: 6px;
-  }
-  .package-icon {
-    grid-column: 1;
-    grid-row: 1 / 3;
-  }
-  .package-name {
-    grid-column: 2;
-    grid-row: 1;
-    width: auto;
-    min-width: 0;
-    font-size: 15px;
-  }
-  .package-credit {
-    grid-column: 2;
-    grid-row: 2;
-    width: auto;
-    min-width: 0;
-  }
-  .package-credit strong {
-    font-size: 16px;
-    white-space: nowrap;
-  }
-  .package-credit .package-test-result {
-    font-size: 15px;
-    white-space: nowrap;
-  }
-  .package-included-value,
-  .package-test-note {
-    font-size: 12px;
-  }
-  .package-amount {
-    grid-column: 3;
-    grid-row: 1;
-    justify-self: end;
-    min-width: 0;
-    align-items: flex-end;
-  }
-  .package-amount strong {
-    font-size: 14px;
-  }
-  .package-pay-actions {
-    grid-column: 3;
-    grid-row: 2;
-    width: auto;
-    margin-left: 0;
-    justify-content: flex-end;
   }
   .pay-method-btn {
     width: 36px;
     height: 36px;
-  }
-  .custom-package-card {
-    grid-template-columns: 42px minmax(0, 1fr) auto;
-  }
-  .custom-package-card .package-icon {
-    grid-row: 1 / 4;
-  }
-  .custom-points-input {
-    grid-column: 2 / -1;
-    grid-row: 2;
-    width: 100%;
-  }
-  .custom-package-card .package-amount {
-    grid-column: 3;
-    grid-row: 1;
-    justify-self: end;
-  }
-  .custom-package-card .package-pay-actions {
-    grid-column: 2 / -1;
-    grid-row: 3;
-    width: auto;
-    justify-content: flex-start;
   }
   .self-check-action {
     flex-direction: column;
@@ -4146,22 +3900,6 @@ export default {
   }
   .self-check-action .el-button {
     width: 100%;
-  }
-  .toolbar-line {
-    align-items: stretch;
-  }
-  .toolbar-actions,
-  .toolbar-actions .el-button {
-    width: 100%;
-  }
-  .toolbar-actions .el-button {
-    margin-left: 0;
-  }
-  .metric-card {
-    min-height: 76px;
-  }
-  .metric-value {
-    font-size: 20px;
   }
   .record-type-help {
     margin-left: 0;
@@ -4179,7 +3917,7 @@ export default {
   max-width: 900px;
   padding: 30px;
   border: 1px solid var(--console-line);
-  border-radius: 6px;
+  border-radius: var(--r-md);
   background: var(--brand-surface);
   box-shadow: none;
 }
@@ -4192,18 +3930,18 @@ export default {
 .api-key-eyebrow { display: block; margin-bottom: 5px; color: var(--brand-muted); font-size: 12px; font-weight: 600; letter-spacing: 0; }
 .api-key-heading h3 { margin: 0 0 6px; font-size: 24px; }
 .api-key-heading p { margin: 0 0 18px; color: var(--brand-muted); }
-.api-key-switch { display: flex; align-items: center; gap: 11px; padding: 10px 13px; border-radius: 6px; background: var(--control-surface); color: var(--brand-text); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.api-key-switch { display: flex; align-items: center; gap: 11px; padding: 10px 13px; border-radius: var(--r-md); background: var(--control-surface); color: var(--brand-text); font-size: 13px; font-weight: 600; white-space: nowrap; }
 .api-key-guide { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 4px 0 20px; }
-.api-key-guide > div { display: flex; align-items: center; gap: 11px; min-width: 0; padding: 14px; border: 1px solid var(--console-line); border-radius: 6px; background: var(--control-surface); }
-.api-key-guide i { display: grid; place-items: center; flex: 0 0 34px; width: 34px; height: 34px; border-radius: 6px; background: var(--control-surface); color: var(--brand-muted); font-size: 16px; }
+.api-key-guide > div { display: flex; align-items: center; gap: 11px; min-width: 0; padding: 14px; border: 1px solid var(--console-line); border-radius: var(--r-md); background: var(--control-surface); }
+.api-key-guide i { display: grid; place-items: center; flex: 0 0 34px; width: 34px; height: 34px; border-radius: var(--r-md); background: var(--control-surface); color: var(--brand-muted); font-size: 16px; }
 .api-key-guide b, .api-key-guide small { display: block; }
 .api-key-guide b { color: var(--brand-text); font-size: 14px; }
 .api-key-guide small { overflow: hidden; color: var(--brand-muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 .api-key-value { margin-top: 16px; }
 .api-key-meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
-.api-key-meta span { padding: 14px; border-radius: 6px; background: var(--control-surface); color: var(--brand-muted); }
+.api-key-meta span { padding: 14px; border-radius: var(--r-md); background: var(--control-surface); color: var(--brand-muted); }
 .api-key-meta b { display: block; margin-bottom: 3px; color: var(--brand-text); font-size: 12px; }
-.api-key-empty { display: flex; align-items: center; gap: 13px; margin: 12px 0; padding: 16px; border-radius: 6px; background: var(--control-surface); color: var(--brand-muted); }
+.api-key-empty { display: flex; align-items: center; gap: 13px; margin: 12px 0; padding: 16px; border-radius: var(--r-md); background: var(--control-surface); color: var(--brand-muted); }
 .api-key-empty > i { color: var(--brand-muted); font-size: 25px; }
 .api-key-empty b { color: var(--brand-text); }
 .api-key-empty p { margin: 3px 0 0; color: var(--brand-muted); font-size: 13px; }
@@ -4295,7 +4033,7 @@ export default {
   gap: 3px;
   padding: 3px;
   border: 1px solid var(--console-line);
-  border-radius: 6px;
+  border-radius: var(--r-md);
   background: var(--control-surface);
 }
 @media (max-width: 1320px) and (min-width: 769px) {
@@ -4304,20 +4042,11 @@ export default {
   .domain-catalog-grid.is-list .domain-list-details { grid-template-columns: minmax(175px, 1.2fr) minmax(88px, .5fr) minmax(185px, 1.15fr); gap: 12px; }
 }
 @media (max-width: 768px) {
-  .dnsr1-center { padding: 10px 10px 22px !important; }
-  .dnsr1-center ::v-deep .el-tabs--border-card { border-radius: 6px; border-color: var(--console-line); background: var(--brand-surface); box-shadow: none; }
+  .dnsr1-center ::v-deep .el-tabs--border-card { border-radius: var(--r-md); border-color: var(--console-line); background: var(--brand-surface); box-shadow: none; }
   .dnsr1-center ::v-deep .el-tabs--border-card > .el-tabs__content { padding: 12px 10px 14px !important; }
-  .account-overview-strip { margin: 0 0 12px !important; padding: 4px 10px !important; display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; border-radius: 6px; }
-  .account-overview-strip::before, .account-overview-strip::after { display: none !important; }
-  .account-overview-strip ::v-deep .el-col { width: 100% !important; float: none !important; padding: 0 !important; }
-  .account-overview-strip .metric-card { min-height: 0 !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; }
-  .account-overview-strip .metric-card ::v-deep .el-card__body { padding: 9px 8px !important; }
-  .account-overview-strip ::v-deep .el-col:nth-child(1) .metric-card { border-right: 1px solid var(--console-line) !important; border-bottom: 1px solid var(--console-line) !important; }
-  .account-overview-strip ::v-deep .el-col:nth-child(2) .metric-card { border-bottom: 1px solid var(--console-line) !important; }
-  .account-overview-strip ::v-deep .el-col:nth-child(3) .metric-card { border-right: 1px solid var(--console-line) !important; }
   .domain-catalog-panel { padding: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; }
-  .domain-catalog-head { margin-bottom: 10px !important; padding: 0 0 10px !important; gap: 10px !important; border: 0 !important; border-bottom: 1px solid var(--console-line) !important; background: transparent !important; }
-  .domain-catalog-icon { width: 38px !important; height: 38px !important; border-radius: 6px !important; font-size: 18px !important; }
+  .domain-catalog-head { margin-bottom: 12px !important; padding: 0 !important; gap: 10px !important; border: 0 !important; background: transparent !important; }
+  .domain-catalog-icon { width: 38px !important; height: 38px !important; border-radius: var(--r-md) !important; font-size: 18px !important; }
   .domain-catalog-head h3 { margin: 1px 0 2px; font-size: 18px !important; line-height: 1.2; }
   .domain-catalog-head p { font-size: 12px !important; line-height: 1.45 !important; }
   .domain-catalog-actions { display: grid !important; grid-template-columns: 1fr auto; gap: 8px !important; align-items: center; }
@@ -4339,7 +4068,7 @@ export default {
   height: 32px;
   padding: 0 14px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--r-md);
   background: transparent;
   color: var(--brand-muted);
   font-size: 13px;
@@ -4370,7 +4099,7 @@ export default {
   height: 30px;
   padding: 0 11px;
   border: 1px solid var(--console-line);
-  border-radius: 6px;
+  border-radius: var(--r-md);
   background: var(--brand-surface);
   color: var(--brand-muted);
   font-size: 12px;
@@ -4390,7 +4119,7 @@ export default {
   height: 30px;
   padding: 0 10px;
   border: 1px dashed var(--console-line);
-  border-radius: 6px;
+  border-radius: var(--r-md);
   background: transparent;
   color: var(--brand-muted);
   font-size: 12px;
@@ -4433,7 +4162,7 @@ export default {
   display: inline-flex;
   align-items: center;
   height: 22px;
-  border-radius: 6px;
+  border-radius: var(--r-md);
   border: 1px solid var(--console-line);
   background: var(--control-surface);
   color: var(--brand-muted);
@@ -4485,23 +4214,23 @@ export default {
 .domain-weight-pop__head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
 .domain-weight-pop__title { color: var(--brand-text); font-size: 13px; font-weight: 600; line-height: 1.35; }
 .domain-weight-pop__desc { margin: 0; color: var(--brand-muted); font-size: 12px; line-height: 1.65; }
-.domain-weight-pop__neg { margin: 8px 0 0; padding: 7px 9px; border-radius: 6px; background: #fef2f2; color: #b91c1c; font-size: 12px; line-height: 1.55; font-weight: 600; }
+.domain-weight-pop__neg { margin: 8px 0 0; padding: 7px 9px; border-radius: var(--r-md); background: #fef2f2; color: #b91c1c; font-size: 12px; line-height: 1.55; font-weight: 600; }
 .domain-weight-pop__foot { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--console-line); text-align: right; }
 .domain-weight-pop__link { border: 0; background: transparent; color: var(--brand-text); font-size: 12px; font-weight: 600; cursor: pointer; padding: 0; }
 .domain-weight-pop__link:hover { text-decoration: underline; }
 .domain-weight-pop__tags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
-.domain-weight-rules__lead { margin-bottom: 12px; padding: 9px 11px; border-radius: 6px; background: var(--control-surface); color: var(--brand-muted); font-size: 12.5px; line-height: 1.6; }
+.domain-weight-rules__lead { margin-bottom: 12px; padding: 9px 11px; border-radius: var(--r-md); background: var(--control-surface); color: var(--brand-muted); font-size: 12.5px; line-height: 1.6; }
 .domain-weight-rules__scroll { max-height: 60vh; overflow-y: auto; padding-right: 4px; display: grid; gap: 14px; }
 .domain-weight-rules__section { display: grid; gap: 8px; }
 .domain-weight-rules__sec-title { color: var(--brand-text); font-size: 12.5px; font-weight: 600; letter-spacing: 0; padding-left: 2px; }
 .domain-weight-rules__cards { display: grid; gap: 8px; }
-.domain-weight-rules__card { padding: 11px 12px; border: 1px solid var(--console-line); border-radius: 6px; background: var(--brand-surface); box-shadow: none; display: grid; gap: 7px; }
+.domain-weight-rules__card { padding: 11px 12px; border: 1px solid var(--console-line); border-radius: var(--r-md); background: var(--brand-surface); box-shadow: none; display: grid; gap: 7px; }
 .domain-weight-rules__card-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .domain-weight-rules__title { color: var(--brand-text); font-size: 13.5px; font-weight: 600; line-height: 1.35; }
 .domain-weight-rules__tags { display: flex; flex-wrap: wrap; gap: 5px; }
 .domain-weight-rules__tag { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; background: var(--control-surface); border: 1px solid var(--console-line); color: var(--brand-text); font-size: 12px; font-weight: 600; line-height: 1.35; white-space: nowrap; }
 .domain-weight-rules__desc { margin-top: 0; color: var(--brand-muted); font-size: 12.5px; line-height: 1.65; word-break: normal; overflow-wrap: break-word; }
-.domain-weight-rules__neg { margin-top: 2px; padding: 11px 12px; border: 1px solid #fecaca; border-radius: 6px; background: #fef2f2; color: #991b1b; display: grid; gap: 4px; }
+.domain-weight-rules__neg { margin-top: 2px; padding: 11px 12px; border: 1px solid #fecaca; border-radius: var(--r-md); background: #fef2f2; color: #991b1b; display: grid; gap: 4px; }
 .domain-weight-rules__neg-title { font-size: 13px; font-weight: 600; color: #991b1b; }
 .domain-weight-rules__neg-desc { font-size: 12.5px; line-height: 1.65; color: #7f1d1d; word-break: normal; overflow-wrap: break-word; }
 @media (max-width: 768px) {

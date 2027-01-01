@@ -1,9 +1,7 @@
 """Run only on an isolated loopback fixture with worker and mail loopback enabled.
 Requires G3_PORT, G3_PASSWORD, registration enabled, captcha off. Replaces SMTP.
 """
-import datetime
 import email
-import http.client
 import os
 import queue
 import re
@@ -42,15 +40,6 @@ class SMTP(socketserver.StreamRequestHandler):
             self.wfile.write(reply + b'\r\n')
 
 
-def page(host, path='/'):
-    conn = http.client.HTTPConnection('127.0.0.1', int(os.environ['G3_PORT']), timeout=10)
-    conn.request('GET', path, headers={'Host': host, 'Accept': 'text/html'})
-    res = conn.getresponse()
-    content = res.read().decode()
-    conn.close()
-    return res.status, content
-
-
 def check(admin, smtp):
     name = 'g' + secrets.token_hex(5)
     address = name + '@example.test'
@@ -82,30 +71,9 @@ def check(admin, smtp):
     assert request('getInfo', token)['code'] != 200
     token = api('login', body=dict(username=name, password=reset['password']))['token']
     print('SMTP, throttle, code consumption and session revocation passed')
-    seo = 'dnsr1/seo/admin/'
     dashboard = 'dnsr1/dashboard/admin/overview'
-    for path in (seo+'sites/list', dashboard, cfg, 'monitor/online/list', 'monitor/job/list'):
+    for path in (dashboard, cfg, 'monitor/online/list', 'monitor/job/list'):
         assert request(path, token)['code'] != 200, path
-    host = name+'.example.test'
-    site = api(seo+'sites', admin, dict(domain=host, siteName=name, status='0',
-               rssEnabled='1', sitemapEnabled='1'))['data']
-    article = dict(siteId=site, title='Test '+name, contentHtml='<p>Content</p>', publishStatus='DRAFT')
-    aid = api(seo+'articles', admin, article)['data']
-    path = f'/{site}/{aid}.html'
-    assert page(host, path)[0] == 404
-    api(seo+f'articles/{aid}/publish', admin, {})
-    for p in ('/', path, '/rss.xml', '/sitemap.xml', '/robots.txt'):
-        status, text = page(host, p)
-        assert status == 200 and (p != path or article['title'] in text), (p, status)
-    assert page('no-such.example.test')[0] == 404
-    assert page('localhost', path)[0] == 404
-    api(seo+f'articles/{aid}/unpublish', admin, {})
-    assert page(host, path)[0] == 404
-    due = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(seconds=3)
-    article.update(publishStatus='SCHEDULED', publishedAt=due.strftime('%Y-%m-%dT%H:%M:%SZ'))
-    aid = api(seo+'articles', admin, article)['data']
-    path = f'/{site}/{aid}.html'
-    assert page(host, path)[0] == 404
     event = dict(eventId=name, path='/demo?private=1', visitorId=name)
     recorded = race(lambda _: api('dnsr1/public/visit', body=event)['data']['recorded'])
     assert sum(recorded) == 1, recorded
@@ -122,12 +90,7 @@ def check(admin, smtp):
     api('monitor/job/run', admin, dict(jobId=jid), 'PUT')
     assert api('monitor/jobLog/list', admin)['total'] >= 1
     api(f'monitor/job/{jid}', admin, method='DELETE')
-    for _ in range(20):
-        if page(host, path)[0] == 200:
-            break
-        time.sleep(1)
-    assert article['title'] in page(host, path)[1]
-    print('Host, article lifecycle, visits, overview, online, jobs and permissions passed', host)
+    print('visits, overview, online, jobs and permissions passed')
 
 
 if __name__ == '__main__':

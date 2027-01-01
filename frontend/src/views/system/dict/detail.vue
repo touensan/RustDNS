@@ -145,7 +145,7 @@ export default {
 .stat-card {
   background: var(--control-surface);
   border: 1px solid var(--console-line);
-  border-radius: 6px;
+  border-radius: var(--r-md);
   padding: 10px 14px;
   text-align: center;
 }
@@ -169,7 +169,7 @@ export default {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
   border: 1px solid var(--console-line);
-  border-radius: 6px;
+  border-radius: var(--r-md);
   overflow: hidden;
   margin-bottom: 8px;
 }

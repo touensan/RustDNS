@@ -293,7 +293,7 @@ export default {
   letter-spacing: 0;
 }
 .forgot-form {
-  border-radius: 8px;
+  border-radius: var(--r-md);
   background: rgba(255, 255, 255, .80);
   border: 1px solid rgba(255, 255, 255, .86);
   width: min(440px, calc(100vw - 32px));
@@ -306,7 +306,7 @@ export default {
     height: 42px;
     input {
       height: 42px;
-      border-radius: 8px;
+      border-radius: var(--r-md);
       border-color: rgba(132, 151, 174, .24);
       background: rgba(255, 255, 255, .72);
       color: #172033;
@@ -322,7 +322,7 @@ export default {
 }
 .forgot-form ::v-deep .el-button--primary {
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--r-md);
   background: linear-gradient(135deg, #45494f, #45494f);
   box-shadow: 0 14px 34px rgba(69, 73, 79, .30);
   font-weight: 900;
@@ -340,7 +340,7 @@ export default {
   width: 116px;
   height: 42px;
   padding: 0 12px;
-  border-radius: 8px;
+  border-radius: var(--r-md);
   border: 1px solid rgba(132, 151, 174, .26);
   background: rgba(255, 255, 255, .74);
   color: #526173;
@@ -381,7 +381,7 @@ export default {
 }
 .forgot-code-img {
   height: 42px;
-  border-radius: 8px;
+  border-radius: var(--r-md);
 }
 .el-forgot-footer {
   height: 40px;

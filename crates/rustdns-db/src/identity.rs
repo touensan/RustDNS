@@ -28,9 +28,49 @@ struct Keys {
     values: BTreeMap<String, LessSafeKey>,
 }
 
+static KEYRING: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
+
+/// Without an external keyring, keep a generated one beside the signing key.
+pub fn init_keyring(secrets: &std::path::Path) -> std::io::Result<()> {
+    if std::env::var_os("RUSTDNS_REALNAME_KEYRING").is_some() {
+        return Ok(());
+    }
+    let path = secrets.join("realname.key");
+    // Two versions overlap during a smooth update, only one may create the key.
+    let guard = std::fs::OpenOptions::new()
+        .create(true)
+        .truncate(false)
+        .write(true)
+        .open(path.with_extension("lock"))?;
+    guard.lock()?;
+    if !path.exists() {
+        use std::io::Write;
+        let mut raw = [0u8; 36];
+        SystemRandom::new()
+            .fill(&mut raw)
+            .map_err(|_| std::io::Error::other("no random source"))?;
+        let id: String = raw[32..].iter().map(|b| format!("{b:02x}")).collect();
+        let temporary = path.with_extension("tmp");
+        let _ = std::fs::remove_file(&temporary);
+        let mut options = std::fs::OpenOptions::new();
+        options.create_new(true).write(true);
+        #[cfg(unix)]
+        std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
+        let mut file = options.open(&temporary)?;
+        file.write_all(format!("active={id}\nkey.{id}={}\n", STANDARD.encode(&raw[..32])).as_bytes())?;
+        file.sync_all()?;
+        std::fs::rename(&temporary, &path)?;
+    }
+    let _ = KEYRING.set(path);
+    Ok(())
+}
+
 impl Keys {
     fn load() -> AppResult<Self> {
-        let path = std::env::var_os("RUSTDNS_REALNAME_KEYRING").ok_or_else(unavailable)?;
+        let path = std::env::var_os("RUSTDNS_REALNAME_KEYRING")
+            .map(std::path::PathBuf::from)
+            .or_else(|| KEYRING.get().cloned())
+            .ok_or_else(unavailable)?;
         let mut f = std::fs::File::open(path).map_err(|_| unavailable())?;
         let meta = f.metadata().map_err(|_| unavailable())?;
         if !meta.is_file() || meta.len() > 65536 {
@@ -181,13 +221,13 @@ fn public_config(r: MySqlRow) -> Result<Value, sqlx::Error> {
         json!({"id":r.try_get::<i64,_>("id")?,"tenantId":r.try_get::<i64,_>("tenant_id")?,
         "providerCode":r.try_get::<String,_>("provider_code")?, "enabled":r.try_get::<i8,_>("enabled")?,
         "requireForDns":r.try_get::<i8,_>("require_for_dns")?, "status":r.try_get::<String,_>("status")?,
-        "configRef":null}),
+        "configRef":r.try_get::<i64,_>("configured")?.ne(&0).then_some("********")}),
     )
 }
 
 impl MySqlRepo {
     pub async fn identity_context(&self, tenant: i64) -> AppResult<Vec<Value>> {
-        sqlx::query("SELECT id,tenant_id,provider_code,enabled,require_for_dns,status FROM dnsr1_realname_config WHERE tenant_id=? AND enabled=1 AND status='0' ORDER BY id")
+        sqlx::query("SELECT id,tenant_id,provider_code,enabled,require_for_dns,status,CAST(0 AS SIGNED) AS configured FROM dnsr1_realname_config WHERE tenant_id=? AND enabled=1 AND status='0' ORDER BY id")
             .bind(tenant).try_map(public_config).fetch_all(&self.pool).await.map_err(db)
     }
 
@@ -199,7 +239,7 @@ impl MySqlRepo {
     ) -> AppResult<(Vec<Value>, u64)> {
         let n:i64=sqlx::query_scalar("SELECT COUNT(*) FROM dnsr1_realname_config WHERE (? IS NULL OR tenant_id=?) AND (? IS NULL OR provider_code=?)")
             .bind(tenant).bind(tenant).bind(provider).bind(provider).fetch_one(&self.pool).await.map_err(db)?;
-        let rows=sqlx::query("SELECT id,tenant_id,provider_code,enabled,require_for_dns,status FROM dnsr1_realname_config WHERE (? IS NULL OR tenant_id=?) AND (? IS NULL OR provider_code=?) ORDER BY id DESC LIMIT ? OFFSET ?")
+        let rows=sqlx::query("SELECT id,tenant_id,provider_code,enabled,require_for_dns,status,CAST(config_ref IS NOT NULL AS SIGNED) AS configured FROM dnsr1_realname_config WHERE (? IS NULL OR tenant_id=?) AND (? IS NULL OR provider_code=?) ORDER BY id DESC LIMIT ? OFFSET ?")
             .bind(tenant).bind(tenant).bind(provider).bind(provider).bind(page.clamped_page_size())
             .bind(page.clamped_page_num().saturating_sub(1).saturating_mul(page.clamped_page_size()))
             .try_map(public_config).fetch_all(&self.pool).await.map_err(db)?;
@@ -280,9 +320,12 @@ impl MySqlRepo {
         let Some((id, revision, provider, token, status, auto, name, card)) = row else {
             return Ok(None);
         };
-        let evidence = token
-            .map(|s| Keys::load()?.open(user, &format!("evidence/{tenant}/{provider}"), &s))
-            .transpose()?;
+        // A lost key must not stop the visitor from applying again.
+        let evidence = token.and_then(|s| {
+            Keys::load()
+                .and_then(|keys| keys.open(user, &format!("evidence/{tenant}/{provider}"), &s))
+                .ok()
+        });
         Ok(Some(Attempt {
             id,
             revision,
@@ -447,6 +490,20 @@ impl MySqlRepo {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn generated_keyring_is_private_and_stable() {
+        let dir = std::env::temp_dir().join(format!("rustdns-keyring-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        init_keyring(&dir).unwrap();
+        let text = std::fs::read_to_string(dir.join("realname.key")).unwrap();
+        init_keyring(&dir).unwrap();
+        assert_eq!(text, std::fs::read_to_string(dir.join("realname.key")).unwrap());
+        assert!(Keys::parse(&text).is_ok());
+        let sealed = Keys::load().unwrap().seal(1, "name", "示例").unwrap();
+        assert_eq!(Keys::load().unwrap().open(1, "name", &sealed).unwrap(), "示例");
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
     #[test]
     fn protected_identity_fields_are_not_interchangeable() {
         let keys = Keys::parse(&format!("active=t\nkey.t={}", STANDARD.encode([7; 32]))).unwrap();

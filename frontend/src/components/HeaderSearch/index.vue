@@ -291,7 +291,7 @@ export default {
     height: 48px;
     align-items: center;
     padding-right: 10px;
-    border-radius: 4px;
+    border-radius: var(--r-sm);
     transition: background 0.15s;
 
     .left {
@@ -388,7 +388,7 @@ export default {
     height: 20px;
     padding: 0 5px;
     border: 1px solid var(--console-line);
-    border-radius: 4px;
+    border-radius: var(--r-sm);
     background: var(--control-surface);
     color: #555;
     font-size: 12px;

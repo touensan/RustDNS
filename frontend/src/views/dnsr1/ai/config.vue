@@ -487,7 +487,7 @@ export default {
   margin-bottom: 16px;
   padding: 14px;
   border: 1px solid #fff6c4;
-  border-radius: 8px;
+  border-radius: var(--r-md);
   background: #f6f7f8;
 }
 .provider-main span {
@@ -504,13 +504,13 @@ export default {
 .ai-config-form {
   padding: 16px;
   border: 1px solid #e5e9f2;
-  border-radius: 8px;
+  border-radius: var(--r-md);
   background: #fff;
 }
 .sample-rule-box {
   padding: 14px 16px;
   border: 1px solid #fff6c4;
-  border-radius: 8px;
+  border-radius: var(--r-md);
   background: #f6f7f8;
 }
 .config-section {
@@ -605,7 +605,7 @@ export default {
   gap: 10px;
   padding: 12px;
   border: 1px solid #fff6c4;
-  border-radius: 8px;
+  border-radius: var(--r-md);
   background: #f6f7f8;
 }
 .snapshot-quota-preview div {
@@ -626,7 +626,7 @@ export default {
   margin-top: 10px;
   padding: 12px;
   border: 1px solid #e5e9f2;
-  border-radius: 8px;
+  border-radius: var(--r-md);
   background: #fff;
 }
 .capacity-head,
@@ -668,7 +668,7 @@ export default {
   margin-top: 12px;
   padding: 12px;
   border: 1px solid #e5e9f2;
-  border-radius: 8px;
+  border-radius: var(--r-md);
   background: #181b20;
   color: #fff6c4;
 }

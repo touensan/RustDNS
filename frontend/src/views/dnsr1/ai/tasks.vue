@@ -1047,7 +1047,7 @@ export default {
 }
 .review-target {
   padding: 10px 12px;
-  border-radius: 6px;
+  border-radius: var(--r-md);
   background: #f6f7f8;
 }
 .review-target > span,
@@ -1131,7 +1131,7 @@ export default {
 }
 .inner-table {
   border: 1px solid #e5e9f2;
-  border-radius: 6px;
+  border-radius: var(--r-md);
 }
 .inner-pagination {
   margin-top: 10px;
@@ -1139,7 +1139,7 @@ export default {
 }
 .task-domain-group {
   border: 1px solid #e5e9f2;
-  border-radius: 8px;
+  border-radius: var(--r-md);
   background: #fff;
 }
 .task-domain-head {
@@ -1184,7 +1184,7 @@ export default {
   min-width: 0;
   padding: 10px;
   border: 1px solid #edf1f7;
-  border-radius: 8px;
+  border-radius: var(--r-md);
   background: #fff;
 }
 .task-url-main .url-link {
@@ -1308,7 +1308,7 @@ export default {
   max-width: 360px;
   max-height: 220px;
   border: 1px solid #e5e9f2;
-  border-radius: 6px;
+  border-radius: var(--r-md);
   object-fit: contain;
 }
 .component-stats {
@@ -1360,7 +1360,7 @@ export default {
   min-width: 0;
   padding: 8px;
   border: 1px solid #e5e9f2;
-  border-radius: 6px;
+  border-radius: var(--r-md);
   background: #fff;
   color: #475467;
 }
@@ -1408,7 +1408,7 @@ export default {
   margin-bottom: 12px;
   padding: 10px 12px;
   border: 1px solid #e5e9f2;
-  border-radius: 6px;
+  border-radius: var(--r-md);
   background: #f6f7f8;
   color: #344054;
   line-height: 1.6;

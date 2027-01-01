@@ -82,6 +82,11 @@ async fn config_save(
     if c.provider_code == "MANUAL" {
         c.config_ref = None;
     }
+    if let Some(raw) = c.config_ref.as_deref().map(str::trim)
+        && !raw.chars().all(|ch| ch == '*')
+    {
+        service::validate(&c.provider_code, raw)?;
+    }
     repo(&s)?.identity_save(&a, c).await?;
     ok()
 }
@@ -99,11 +104,7 @@ fn result(attempt: &Attempt) -> Value {
     if attempt.status == 0
         && let Some(token) = &attempt.evidence
     {
-        v[if attempt.provider == "TENCENT_FACEID" {
-            "faceIdToken"
-        } else {
-            "verifyId"
-        }] = json!(token);
+        v["verifyId"] = json!(token);
     }
     v
 }
@@ -184,6 +185,22 @@ async fn start(State(s): Shared, RequireAuth(a): RequireAuth, JsonBody(c): JsonB
         .transpose()?;
     let db = repo(&s)?;
     let channel = db.identity_channel(a.tenant_id, code).await?;
+    if channel.provider != "MANUAL" {
+        // Vendors charge per call. Keep one account from running up the site's bill.
+        let key: [u8; 32] =
+            Sha256::digest(format!("realname:daily:{}:{}", a.tenant_id, a.user_id).as_bytes()).into();
+        if matches!(
+            s.rate_limits.record_hit(&key, 86400, 10, 0).await?,
+            RateLimitDecision::Locked { .. }
+        ) {
+            return Err(AppError::TooManyRequests("今天提交的次数太多了，请明天再试".into()).into());
+        }
+    }
+    let back = s
+        .config
+        .origin
+        .as_deref()
+        .map(|origin| format!("{}/realname/return", origin.trim_end_matches('/')));
     let remote = service::start(
         &channel.provider,
         &channel.credentials,
@@ -191,9 +208,10 @@ async fn start(State(s): Shared, RequireAuth(a): RequireAuth, JsonBody(c): JsonB
         name,
         &card,
         c.meta.as_deref(),
+        back.as_deref(),
     )
     .await?;
-    let attempt = db
+    let mut attempt = db
         .identity_begin(
             &a,
             &channel,
@@ -203,6 +221,11 @@ async fn start(State(s): Shared, RequireAuth(a): RequireAuth, JsonBody(c): JsonB
             remote.token.as_deref(),
         )
         .await?;
+    if remote.status != 0 {
+        db.identity_finish(IdentitySource::Owner(&a), &attempt, &channel, remote.status)
+            .await?;
+        attempt.status = remote.status;
+    }
     let mut out = result(&attempt);
     if let Some(url) = remote.url {
         out["authUrl"] = json!(url);
@@ -217,7 +240,6 @@ async fn start(State(s): Shared, RequireAuth(a): RequireAuth, JsonBody(c): JsonB
 #[serde(rename_all = "camelCase")]
 struct QueryIdentity {
     verify_id: Option<String>,
-    face_id_token: Option<String>,
 }
 
 async fn query(
@@ -228,12 +250,7 @@ async fn query(
     let (_, attempt) = current(&s, &a).await?;
     let attempt = found(attempt)?;
     let verify = c.verify_id.as_deref().filter(|s| !s.is_empty());
-    let face = c.face_id_token.as_deref().filter(|s| !s.is_empty());
-    if (verify.is_some()
-        && (attempt.provider == "TENCENT_FACEID" || verify != attempt.evidence.as_deref()))
-        || (face.is_some()
-            && (attempt.provider != "TENCENT_FACEID" || face != attempt.evidence.as_deref()))
-    {
+    if verify.is_some() && verify != attempt.evidence.as_deref() {
         return Err(missing().into());
     }
     if attempt.status != 0 || attempt.evidence.is_none() {
@@ -257,6 +274,9 @@ async fn refresh(
     }
     let (status, request_id) =
         service::query(&channel.provider, &channel.credentials, token).await?;
+    // The hosted face page lets visitors retry. Only their own query records a failure.
+    let retry = matches!(attempt.provider.as_str(), "TENCENT_FACEID" | "ALIYUN_FACE");
+    let status = if status == 2 && retry && matches!(source, IdentitySource::Worker) { 0 } else { status };
     if status != 0 || matches!(source, IdentitySource::Owner(_)) {
         db.identity_finish(source, &attempt, &channel, status)
             .await?;

@@ -875,7 +875,7 @@ export default {
 .realname-item {
   min-width: 0;
   padding: 12px 14px;
-  border-radius: 6px;
+  border-radius: var(--r-md);
   background: var(--control-surface);
   border: 1px solid var(--console-line);
 }

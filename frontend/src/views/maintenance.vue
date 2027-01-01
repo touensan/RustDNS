@@ -15,7 +15,7 @@
           <span>维护进度</span>
           <strong>{{ progress }}%</strong>
         </div>
-        <el-progress :percentage="progress" :stroke-width="12" :show-text="false" color="#45494f" />
+        <el-progress :percentage="progress" :stroke-width="12" :show-text="false" color="var(--c-mark)" />
       </div>
 
       <div class="time-grid">
@@ -158,17 +158,17 @@ export default {
   align-items: center;
   justify-content: center;
   padding: 28px;
-  background: #f2f3f5;
-  color: #172033;
+  background: var(--c-canvas);
+  color: var(--c-ink);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
 }
 .maintenance-panel {
   width: 100%;
   max-width: 620px;
   padding: 34px;
-  border-radius: 8px;
-  border: 1px solid rgba(157, 172, 193, .36);
-  background: #fff;
+  border-radius: var(--r-lg);
+  background: var(--c-panel);
+  box-shadow: var(--c-lift);
 }
 .status-mark {
   width: 54px;
@@ -176,34 +176,34 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 8px;
-  color: #45494f;
-  background: #fff6c4;
+  border-radius: var(--r-md);
+  color: var(--c-ink);
+  background: var(--c-tint);
   font-size: 28px;
 }
 .status-mark.recovered {
-  color: #16a34a;
-  background: #e8f8ef;
+  color: var(--c-good);
+  background: var(--c-good-bg);
 }
 .status-copy {
   margin-top: 20px;
 }
 .eyebrow {
   margin: 0 0 8px;
-  color: #26a65b;
+  color: var(--c-muted);
   font-size: 13px;
-  font-weight: 900;
+  font-weight: 600;
 }
 h1 {
   margin: 0;
   font-size: 32px;
   line-height: 40px;
-  font-weight: 900;
+  font-weight: 700;
   letter-spacing: 0;
 }
 .message {
   margin: 14px 0 0;
-  color: #56657a;
+  color: var(--c-muted);
   font-size: 16px;
   line-height: 26px;
 }
@@ -215,7 +215,7 @@ h1 {
   align-items: center;
   justify-content: space-between;
   margin-bottom: 10px;
-  color: #334155;
+  color: var(--c-ink);
   font-weight: 800;
 }
 .time-grid {
@@ -226,20 +226,19 @@ h1 {
 }
 .time-grid > div {
   padding: 14px;
-  border: 1px solid #e6e8eb;
-  border-radius: 8px;
-  background: #f6f7f8;
+  border-radius: var(--r-md);
+  background: var(--c-raised);
 }
 .time-grid span {
   display: block;
-  color: #728198;
+  color: var(--c-muted);
   font-size: 13px;
   font-weight: 700;
 }
 .time-grid strong {
   display: block;
   margin-top: 6px;
-  color: #1f2937;
+  color: var(--c-ink);
   font-size: 15px;
   line-height: 22px;
   overflow-wrap: anywhere;
@@ -247,10 +246,9 @@ h1 {
 .quiet-note {
   margin-top: 18px;
   padding: 11px 13px;
-  border: 1px solid #fff6c4;
-  border-radius: 8px;
-  color: #426281;
-  background: #f6f7f8;
+  border-radius: var(--r-md);
+  color: var(--c-muted);
+  background: var(--c-raised);
   line-height: 22px;
 }
 .actions {

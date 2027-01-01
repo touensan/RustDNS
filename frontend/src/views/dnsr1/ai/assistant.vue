@@ -404,7 +404,7 @@ export default {
 .session-panel,
 .chat-panel {
   border: 1px solid #e5e9f2;
-  border-radius: 8px;
+  border-radius: var(--r-md);
   background: #fff;
 }
 .session-panel {
@@ -422,7 +422,7 @@ export default {
   margin-bottom: 8px;
   padding: 10px;
   border: 1px solid #edf1f7;
-  border-radius: 8px;
+  border-radius: var(--r-md);
   background: #fff;
   color: #344054;
   text-align: left;
@@ -499,7 +499,7 @@ export default {
   overflow: auto;
   padding: 12px;
   border: 1px solid #edf1f7;
-  border-radius: 8px;
+  border-radius: var(--r-md);
   background: #f6f7f8;
 }
 .message-list.is-empty {
@@ -513,7 +513,7 @@ export default {
   width: min(430px, 100%);
   padding: 28px 24px;
   border: 1px solid #edf1f7;
-  border-radius: 8px;
+  border-radius: var(--r-md);
   background: #f6f7f8;
   color: #98a2b3;
   text-align: center;
@@ -548,7 +548,7 @@ export default {
   width: min(760px, 88%);
   padding: 12px;
   border: 1px solid #e5e9f2;
-  border-radius: 8px;
+  border-radius: var(--r-md);
   background: #fff;
 }
 .message-row.user .message-bubble {
@@ -622,7 +622,7 @@ export default {
   overflow: auto;
   margin: 0;
   padding: 10px;
-  border-radius: 6px;
+  border-radius: var(--r-md);
   background: #181b20;
   color: #fff6c4;
   white-space: pre-wrap;

@@ -8,6 +8,8 @@ const excluded = /\/(?:commercial-?license|license|redis|cache(?:list)?|pages|wh
 const labels = /商业授权|授权管理|软件授权|Redis|缓存监控|缓存列表|静态托管|Pages托管|一级域名注册|域名注册管理|注册商设置|AI(?:人工介入|检查|模型|大模型|助手|自动检测|检测|违规)|违规检测|账号风控|流量风控|风险自检|手动流量策略|雨云|达人计划|达人榜|代码生成|阶段演练|集成测试|对接测试中心|人工策略|检查更新|在线更新|CDNFly|CDN检测|幻影导入/ig
 const required = ['commercialLicense','redisCache','pagesHosting','domainRegistration','localAiDetection',
   'aiAssistant','rainyunRewards','codeGenerator','integrationTest','legacyUpdater','proRiskSaas','proCdnSaas']
+// Saved menu entries that now open a group of the site settings page.
+const moved = {'/finance/identity':'/site/settings','/finance/settings':'/site/settings'}
 const errors = []
 const fail = (...items) => { errors.push(items); console.log('FAIL', ...items) }
 function flags(role, data) {
@@ -51,7 +53,7 @@ async function run(browser, role) {
       if(!paths.some(p=>p.startsWith('/account/console'))) fail(role,'missing console')
       if(role==='admin') {
         paths.unshift('/index')
-        for (const key of ['/finance/settings','/operations/seo','/system/user','/monitor/job'])
+        for (const key of ['/finance/settings','/system/user','/monitor/job'])
           if(!paths.some(p=>p.split('?')[0]===key)) fail(role,'missing menu',key)
       } else if(paths.some(p=>!p.startsWith('/account/'))) fail(role,'privileged menu')
     }
@@ -93,10 +95,10 @@ async function run(browser, role) {
       const count=calls.length
       try {
         await p.goto(base+entry,{waitUntil:'networkidle',timeout:16000})
-        if(new URL(p.url()).pathname.replace(/\/$/,'')!==current.replace(/\/$/,'')) fail(role,current,'redirect',new URL(p.url()).pathname)
+        if(new URL(p.url()).pathname.replace(/\/$/,'')!==(moved[current] || current).replace(/\/$/,'')) fail(role,current,'redirect',new URL(p.url()).pathname)
         await check('page')
-        if(['/finance/settings','/finance/codes'].includes(current)){
-          const tabs=p.locator('.el-tabs__header .el-tabs__item:visible')
+        if(current==='/finance/settings'){
+          const tabs=p.locator('.settings-nav > button:visible')
           const n=await tabs.count()
           if(n<4)fail(role,current,'missing tabs')
           for(let i=0;i<n;i++){

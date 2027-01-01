@@ -39,6 +39,7 @@ const help = {
   '/account/points': '积分用于创建和续费解析。',
   '/account/ledger': '积分的充值和使用明细。',
   '/account/rewards': '输入站长提供的兑换码领取积分。',
+  '/help/realname': '腾讯云和阿里云的开通步骤、价格和填写方法。',
   '/account/realname': '部分域名要求实名后才能创建解析。'
 }
 
