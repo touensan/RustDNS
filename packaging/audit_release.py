@@ -29,7 +29,7 @@ def allowed(name):
         return not any(part.startswith('.') for part in Path(name).parts)
     if re.fullmatch(r'crates/rustdns-[a-z]+/(Cargo\.toml|(?:src|tests)/[\w/]+\.rs|migrations/\d+_\w+\.sql)', name):
         return True
-    if re.fullmatch(r'docs/(?:[\w-]+\.md|images/[\w-]+\.png)', name):
+    if re.fullmatch(r'docs/(?:[\w-]+\.md|images/[\w-]+\.png|contact/wechat-feedback\.jpg)', name):
         return True
     return bool(re.fullmatch(
         r'packaging/(?:THIRD_PARTY_NOTICES\.md|rustsite\.json|network\.svg|package_zip\.py|'

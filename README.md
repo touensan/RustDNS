@@ -173,3 +173,12 @@ python3 -B packaging/audit_release.py --public-dir ../ui/dist \
 ```
 
 检查报告中的来源哈希、依赖许可表达式、缺失文本和外部主机。脚本扫描常见凭据格式与受限地址，人工复核动态拼接地址、二进制、图片、字体和构建时注入的依赖。解决所有待审项后，将合并声明作为 `package_zip.py` 的 `--notices` 输入。分发前核验安装包清单、校验和、安装及回滚行为。
+
+问题反馈：[wsygxb@qq.com](mailto:wsygxb@qq.com)
+
+<details>
+<summary>微信</summary>
+
+<img src="docs/contact/wechat-feedback.jpg" width="240" alt="微信二维码">
+
+</details>

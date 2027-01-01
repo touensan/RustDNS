@@ -163,6 +163,15 @@ apt update && apt install -y php-cli php-curl php-mbstring php-intl php-zip php-
 
 求助时请先遮住日志里的密码、密钥和域名信息。
 
+问题反馈：[wsygxb@qq.com](mailto:wsygxb@qq.com)
+
+<details>
+<summary>微信</summary>
+
+<img src="contact/wechat-feedback.jpg" width="240" alt="微信二维码">
+
+</details>
+
 ---
 
 图片说明：宝塔面板的两张图是操作示意。管理器截图使用 3.2.1 的真实界面和示例数据。登录页和后台截图来自 0.1.21 安装包在全新空数据库上的实际安装。
