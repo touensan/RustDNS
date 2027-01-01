@@ -62,7 +62,11 @@
 
 ![在第三方应用导入 rustsite.zip，再点设置](docs/images/bt-import.png)
 
-### 第四步　导入 RustDNS 安装包
+### 第四步　安装 RustDNS
+
+**最省事的办法**：在管理器里点 **应用市场**，找到 RustDNS，点 **在线安装**，自动下载并核对安装包，然后直接看第五步。没看到 RustDNS 就点「立即刷新」。
+
+下载慢或连不上 GitHub 时，再用下面的手动导入。
 
 下载 **[rustdns-linux-x86_64.zip](https://github.com/touensan/RustDNS/releases/latest/download/rustdns-linux-x86_64.zip)**，同样不要解压。在管理器里点 **快捷安装**。
 
