@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <script>
+      try {
+        if (localStorage.getItem('rustdns.mode') === 'night') document.documentElement.dataset.consoleMode = 'night'
+      } catch (_) {}
+      // Older Chromium and Safari ignore gap in flex rows. console.scss restores the spacing for them.
+      (function () {
+        var root = document.documentElement, box = document.createElement('div')
+        box.style.cssText = 'display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden'
+        box.appendChild(document.createElement('div')); box.appendChild(document.createElement('div'))
+        root.appendChild(box)
+        if (box.scrollHeight !== 1) root.className += ' no-flex-gap'
+        root.removeChild(box)
+      })()
+    </script>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="renderer" content="webkit">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="白云 RustDNS 多租户 DNS 管理服务">
+    <meta name="keywords" content="白云 RustDNS,RustDNS,DNS">
+    <meta property="og:title" content="白云 RustDNS">
+    <meta property="og:description" content="白云 RustDNS 多租户 DNS 管理服务">
+    <meta property="og:image" content="/static/rustdns-network.svg">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="/">
+    <meta property="og:site_name" content="白云 RustDNS">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="白云 RustDNS">
+    <meta name="twitter:description" content="白云 RustDNS 多租户 DNS 管理服务">
+    <meta name="twitter:image" content="/static/rustdns-network.svg">
+    <link rel="icon" href="<%= BASE_URL %>brand/day-v1.svg">
+    <link rel="shortcut icon" href="<%= BASE_URL %>brand/day-v1.svg">
+    <link rel="stylesheet" href="<%= BASE_URL %>static/portal-cache.css">
+    <title>白云 RustDNS</title>
+    <script>
+      (function () {
+        var defaultImage = '/static/rustdns-network.svg'
+        function clean(value) {
+          return String(value || '').replace(/\s+/g, ' ').trim()
+        }
+        function firstText() {
+          for (var i = 0; i < arguments.length; i++) {
+            var value = clean(arguments[i])
+            if (value) return value
+          }
+          return ''
+        }
+        function ensureMeta(attr, key) {
+          var node = document.head.querySelector('meta[' + attr + '="' + key + '"]')
+          if (!node) {
+            node = document.createElement('meta')
+            node.setAttribute(attr, key)
+            document.head.appendChild(node)
+          }
+          return node
+        }
+        function setMeta(attr, key, value) {
+          ensureMeta(attr, key).setAttribute('content', clean(value))
+        }
+        function joinTitle(primary, suffix) {
+          var left = clean(primary)
+          var right = clean(suffix)
+          if (left && right && left !== right) return left + ' - ' + right
+          return left || right || 'DNS 管理服务'
+        }
+        function applySiteSeo(site) {
+          site = site || {}
+          var name = firstText(site.name, site.siteName)
+          if (!name || name === 'RustDNS') name = '白云 RustDNS'
+          var subtitle = firstText(site.title, site.siteTitle, 'DNS 管理服务')
+          var title = joinTitle(name, subtitle)
+          var description = firstText(site.description, site.siteDescription, site.portalIntro, site.sitePortalIntro, 'RustDNS 多租户 DNS 管理服务')
+          var keywords = firstText(site.keywords, site.siteKeywords, 'QQ,微信,防红域名,RustDNS注册,备案二级域名,二级域名分发平台')
+          var image = firstText(site.ogImage, site.siteOgImage, defaultImage)
+          document.title = title
+          setMeta('name', 'description', description)
+          setMeta('name', 'keywords', keywords)
+          setMeta('property', 'og:title', title)
+          setMeta('property', 'og:description', description)
+          setMeta('property', 'og:image', image)
+          setMeta('property', 'og:type', 'website')
+          setMeta('property', 'og:url', window.location.href)
+          setMeta('property', 'og:site_name', name)
+          setMeta('name', 'twitter:card', 'summary_large_image')
+          setMeta('name', 'twitter:title', title)
+          setMeta('name', 'twitter:description', description)
+          setMeta('name', 'twitter:image', image)
+        }
+        window.__DNSR1_APPLY_SITE_SEO__ = applySiteSeo
+        applySiteSeo({})
+      })()
+    </script>
+    <script>
+      (function () {
+        function hasAuthToken() {
+          return /(?:^|;\s*)Admin-Token=/.test(document.cookie || '')
+        }
+        var path = (window.location.pathname || '/').replace(/\/+$/, '') || '/'
+        var authenticated = hasAuthToken()
+        window.__DNSR1_STATIC_PORTAL_ONLY__ = false
+        if (window.__DNSR1_STATIC_PORTAL_ONLY__) {
+          document.documentElement.className += ' dnsr1-static-only'
+        }
+        if (!authenticated) return
+        document.documentElement.className += ' dnsr1-authenticated'
+        if (path === '/login' || path === '/register' || path === '/forgot') {
+          window.location.replace('/account/console')
+        }
+      })()
+    </script>
+    <!--[if lt IE 11]><script>window.location.href='/html/ie.html';</script><![endif]-->
+	  <style>
+    html,
+    body,
+    #app {
+      height: 100%;
+      margin: 0px;
+      padding: 0px;
+    }
+    .chromeframe {
+      margin: 0.2em 0;
+      background: #ccc;
+      color: #000;
+      padding: 0.2em 0;
+    }
+
+    #loader-wrapper {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 999999;
+    }
+
+    #loader {
+      display: block;
+      position: relative;
+      left: 50%;
+      top: 50%;
+      width: 150px;
+      height: 150px;
+      margin: -75px 0 0 -75px;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      border-top-color: #FFF;
+      -webkit-animation: spin 2s linear infinite;
+      -ms-animation: spin 2s linear infinite;
+      -moz-animation: spin 2s linear infinite;
+      -o-animation: spin 2s linear infinite;
+      animation: spin 2s linear infinite;
+      z-index: 1001;
+    }
+
+    #loader:before {
+      content: "";
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      right: 5px;
+      bottom: 5px;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      border-top-color: #FFF;
+      -webkit-animation: spin 3s linear infinite;
+      -moz-animation: spin 3s linear infinite;
+      -o-animation: spin 3s linear infinite;
+      -ms-animation: spin 3s linear infinite;
+      animation: spin 3s linear infinite;
+    }
+
+    #loader:after {
+      content: "";
+      position: absolute;
+      top: 15px;
+      left: 15px;
+      right: 15px;
+      bottom: 15px;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      border-top-color: #FFF;
+      -moz-animation: spin 1.5s linear infinite;
+      -o-animation: spin 1.5s linear infinite;
+      -ms-animation: spin 1.5s linear infinite;
+      -webkit-animation: spin 1.5s linear infinite;
+      animation: spin 1.5s linear infinite;
+    }
+
+
+    @-webkit-keyframes spin {
+      0% {
+        -webkit-transform: rotate(0deg);
+        -ms-transform: rotate(0deg);
+        transform: rotate(0deg);
+      }
+      100% {
+        -webkit-transform: rotate(360deg);
+        -ms-transform: rotate(360deg);
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes spin {
+      0% {
+        -webkit-transform: rotate(0deg);
+        -ms-transform: rotate(0deg);
+        transform: rotate(0deg);
+      }
+      100% {
+        -webkit-transform: rotate(360deg);
+        -ms-transform: rotate(360deg);
+        transform: rotate(360deg);
+      }
+    }
+
+
+    #loader-wrapper .loader-section {
+      position: fixed;
+      top: 0;
+      width: 51%;
+      height: 100%;
+      background: transparent;
+      z-index: 1000;
+      -webkit-transform: translateX(0);
+      -ms-transform: translateX(0);
+      transform: translateX(0);
+    }
+
+    #loader-wrapper .loader-section.section-left {
+      left: 0;
+    }
+
+    #loader-wrapper .loader-section.section-right {
+      right: 0;
+    }
+
+
+    .loaded #loader-wrapper .loader-section.section-left {
+      -webkit-transform: translateX(-100%);
+      -ms-transform: translateX(-100%);
+      transform: translateX(-100%);
+      -webkit-transition: all 0.7s 0.3s cubic-bezier(0.645, 0.045, 0.355, 1.000);
+      transition: all 0.7s 0.3s cubic-bezier(0.645, 0.045, 0.355, 1.000);
+    }
+
+    .loaded #loader-wrapper .loader-section.section-right {
+      -webkit-transform: translateX(100%);
+      -ms-transform: translateX(100%);
+      transform: translateX(100%);
+      -webkit-transition: all 0.7s 0.3s cubic-bezier(0.645, 0.045, 0.355, 1.000);
+      transition: all 0.7s 0.3s cubic-bezier(0.645, 0.045, 0.355, 1.000);
+    }
+
+    .loaded #loader {
+      opacity: 0;
+      -webkit-transition: all 0.3s ease-out;
+      transition: all 0.3s ease-out;
+    }
+
+    .loaded #loader-wrapper {
+      visibility: hidden;
+      -webkit-transform: translateY(-100%);
+      -ms-transform: translateY(-100%);
+      transform: translateY(-100%);
+      -webkit-transition: all 0.3s 1s ease-out;
+      transition: all 0.3s 1s ease-out;
+    }
+
+    .no-js #loader-wrapper {
+      display: none;
+    }
+
+    .no-js h1 {
+      color: #222222;
+    }
+
+    #loader-wrapper .load_title {
+      font-family: 'Open Sans';
+      color: #FFF;
+      font-size: 19px;
+      width: 100%;
+      text-align: center;
+      z-index: 9999999999999;
+      position: absolute;
+      top: 60%;
+      opacity: 1;
+      line-height: 30px;
+    }
+
+    #loader-wrapper .load_title span {
+      font-weight: normal;
+      font-style: italic;
+      font-size: 13px;
+      color: #FFF;
+      opacity: 0.5;
+    }
+
+    #loader-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      background:
+        linear-gradient(145deg, rgba(69, 73, 79, .12), rgba(255, 255, 255, 0) 42%),
+        linear-gradient(225deg, rgba(69, 73, 79, .10), rgba(255, 255, 255, 0) 48%),
+        linear-gradient(180deg, #f6f7f8 0%, #f6f7f8 58%, #f6f7f8 100%);
+    }
+
+    #loader-wrapper:before {
+      content: "";
+      width: min(360px, calc(100vw - 44px));
+      height: 188px;
+      position: absolute;
+      border: 1px solid rgba(255, 255, 255, .68);
+      border-radius: 30px;
+      background: rgba(255, 255, 255, .62);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .86), 0 24px 60px rgba(116, 142, 170, .14);
+      backdrop-filter: saturate(1.55) blur(28px);
+      -webkit-backdrop-filter: saturate(1.55) blur(28px);
+    }
+
+    #loader {
+      left: auto;
+      top: auto;
+      width: 68px;
+      height: 68px;
+      margin: 0 0 22px 0;
+      border: 0;
+      background: conic-gradient(from 90deg, rgba(69, 73, 79, .08), rgba(69, 73, 79, .96), rgba(69, 73, 79, .72), rgba(69, 73, 79, .08));
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 8px), #000 calc(100% - 7px));
+      mask: radial-gradient(farthest-side, transparent calc(100% - 8px), #000 calc(100% - 7px));
+      animation: spin 1s linear infinite;
+    }
+
+    #loader:before {
+      display: none;
+    }
+
+    #loader:after {
+      content: "";
+      position: absolute;
+      inset: 22px;
+      border: 0;
+      border-radius: 50%;
+      background: #45494f;
+      box-shadow: 0 0 22px rgba(69, 73, 79, .28);
+      animation: none;
+    }
+
+    #loader,
+    #loader-wrapper .load_title {
+      z-index: 1001;
+    }
+
+    #loader-wrapper .loader-section {
+      display: none;
+    }
+
+    #loader-wrapper .load_title {
+      position: static;
+      width: auto;
+      color: #172033;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+      font-size: 16px;
+      line-height: 24px;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    .loaded #loader {
+      opacity: 0;
+      transform: scale(.9);
+      transition: all .24s ease-out;
+    }
+
+    .loaded #loader-wrapper {
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-12px);
+      transition: opacity .24s ease-out, visibility .24s ease-out, transform .24s ease-out;
+    }
+
+    .dnsr1-static-home {
+      min-height: 100vh;
+      color: #162033;
+      background: #f6f7f8;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+    }
+
+    .dnsr1-static-wrap {
+      width: min(1120px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    .dnsr1-static-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 22px 0;
+    }
+
+    .dnsr1-static-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #111827;
+      font-size: 18px;
+      font-weight: 800;
+      text-decoration: none;
+      letter-spacing: 0;
+    }
+
+    .dnsr1-static-mark {
+      width: 34px;
+      height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      color: #fff;
+      background: #45494f;
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .dnsr1-static-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 14px;
+    }
+
+    .dnsr1-static-links a {
+      color: #4b5870;
+      text-decoration: none;
+    }
+
+    .dnsr1-static-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .dnsr1-static-auth-actions {
+      display: none;
+    }
+
+    .dnsr1-authenticated .dnsr1-static-guest-actions {
+      display: none;
+    }
+
+    .dnsr1-authenticated .dnsr1-static-auth-actions {
+      display: flex;
+    }
+
+    .dnsr1-static-btn {
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 16px;
+      border: 1px solid #e6e8eb;
+      border-radius: 8px;
+      color: #1d2a3d;
+      background: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      box-sizing: border-box;
+    }
+
+    .dnsr1-static-btn.primary {
+      color: #fff;
+      border-color: #45494f;
+      background: #45494f;
+      box-shadow: 0 10px 24px rgba(69, 73, 79, .18);
+    }
+
+    .dnsr1-static-hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.02fr) minmax(320px, .98fr);
+      align-items: center;
+      gap: 42px;
+      padding: 54px 0 46px;
+    }
+
+    .dnsr1-static-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 18px;
+      color: #0f8a5f;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .dnsr1-static-kicker:before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #20c997;
+    }
+
+    .dnsr1-static-hero h1 {
+      margin: 0;
+      color: #181b20;
+      font-size: 48px;
+      line-height: 1.12;
+      font-weight: 900;
+      letter-spacing: 0;
+    }
+
+    .dnsr1-static-hero p {
+      max-width: 620px;
+      margin: 18px 0 0;
+      color: #53627a;
+      font-size: 17px;
+      line-height: 1.8;
+    }
+
+    .dnsr1-static-hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    .dnsr1-static-hero-actions .dnsr1-static-btn {
+      min-height: 44px;
+      padding: 0 20px;
+      font-size: 15px;
+    }
+
+    .dnsr1-static-hero-media {
+      border: 1px solid #e6e8eb;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fff;
+      box-shadow: 0 20px 44px rgba(55, 73, 96, .12);
+    }
+
+    .dnsr1-static-hero-media img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      background: #f6f7f8;
+    }
+
+    .dnsr1-static-section {
+      padding: 42px 0;
+      border-top: 1px solid #e6e8eb;
+    }
+
+    .dnsr1-static-section h2 {
+      margin: 0 0 18px;
+      color: #111827;
+      font-size: 28px;
+      line-height: 1.25;
+      font-weight: 900;
+      letter-spacing: 0;
+    }
+
+    .dnsr1-static-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .dnsr1-static-card {
+      min-height: 144px;
+      padding: 20px;
+      border: 1px solid #e6e8eb;
+      border-radius: 8px;
+      background: #fff;
+      box-sizing: border-box;
+    }
+
+    .dnsr1-static-card strong {
+      display: block;
+      margin-bottom: 10px;
+      color: #181b20;
+      font-size: 17px;
+      line-height: 1.35;
+    }
+
+    .dnsr1-static-card p {
+      margin: 0;
+      color: #5f6f86;
+      font-size: 14px;
+      line-height: 1.75;
+    }
+
+    .dnsr1-static-steps {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      counter-reset: dnsr1-step;
+    }
+
+    .dnsr1-static-step {
+      position: relative;
+      padding: 20px 20px 20px 64px;
+      border: 1px solid #e6e8eb;
+      border-radius: 8px;
+      background: #fff;
+      counter-increment: dnsr1-step;
+    }
+
+    .dnsr1-static-step:before {
+      content: counter(dnsr1-step);
+      position: absolute;
+      left: 18px;
+      top: 20px;
+      width: 30px;
+      height: 30px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      color: #fff;
+      background: #ff9f1c;
+      font-weight: 900;
+    }
+
+    .dnsr1-static-step strong {
+      display: block;
+      color: #181b20;
+      font-size: 16px;
+      line-height: 1.35;
+    }
+
+    .dnsr1-static-step span {
+      display: block;
+      margin-top: 8px;
+      color: #637189;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .dnsr1-static-footer {
+      padding: 26px 0 34px;
+      color: #697890;
+      font-size: 13px;
+    }
+
+    @media (max-width: 900px) {
+      .dnsr1-static-nav {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .dnsr1-static-links {
+        flex-wrap: wrap;
+      }
+
+      .dnsr1-static-hero {
+        grid-template-columns: 1fr;
+        padding-top: 30px;
+      }
+
+      .dnsr1-static-hero h1 {
+        font-size: 34px;
+      }
+
+      .dnsr1-static-grid,
+      .dnsr1-static-steps {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .dnsr1-static-wrap {
+        width: min(100% - 28px, 1120px);
+      }
+
+      .dnsr1-static-actions,
+      .dnsr1-static-hero-actions {
+        width: 100%;
+      }
+
+      .dnsr1-static-btn {
+        flex: 1 1 auto;
+      }
+    }
+  </style>
+  </head>
+  <body>
+    <div id="app">
+
+	</div>
+  </body>
+</html>

@@ -1,0 +1,45 @@
+[package]
+name = "rustdns-http"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+calamine = "=0.31.0"
+zip = { version = "4.6.1", default-features = false, features = ["deflate"] }
+hmac.workspace = true
+rand.workspace = true
+reqwest.workspace = true
+rustdns-db.workspace = true
+sha2.workspace = true
+rustdns-adapters.workspace = true
+url.workspace = true
+
+rustdns-core.workspace = true
+rustdns-auth.workspace = true
+rustdns-domain.workspace = true
+async-trait.workspace = true
+axum.workspace = true
+bytes.workspace = true
+chrono.workspace = true
+hex.workspace = true
+http.workspace = true
+mime_guess.workspace = true
+percent-encoding.workspace = true
+rust_decimal.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tower.workspace = true
+tower-http.workspace = true
+tracing.workspace = true
+uuid.workspace = true
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[dev-dependencies]
+tower.workspace = true
+base64.workspace = true
+image.workspace = true

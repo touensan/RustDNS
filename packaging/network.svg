@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" fill="none">
+  <defs>
+    <linearGradient id="sky" x2="1" y2="1">
+      <stop stop-color="#17191c"/><stop offset=".58" stop-color="#2a2d32"/><stop offset="1" stop-color="#504932"/>
+    </linearGradient>
+    <radialGradient id="light"><stop stop-color="#ffda32" stop-opacity=".85"/><stop offset="1" stop-color="#ffe068" stop-opacity="0"/></radialGradient>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.5" fill="#fff4ba" opacity=".3"/></pattern>
+    <g id="point"><circle r="62" fill="url(#light)"/><circle r="13" stroke="#ffda32" stroke-width="2"/><circle r="6" fill="white"/></g>
+    <g id="meridian" stroke="#ffe36b" stroke-width="1.6">
+      <ellipse rx="330" ry="330"/><ellipse rx="302" ry="330"/><ellipse rx="233" ry="330"/><ellipse rx="126" ry="330"/><path d="M0-330V330"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1440v900H0z"/>
+  <path fill="url(#grid)" d="M0 0h1440v900H0z"/>
+  <circle cx="865" cy="700" r="580" fill="url(#light)" opacity=".55"/>
+  <g transform="translate(770 455) rotate(-22)">
+    <g opacity=".36"><use href="#meridian"/><use href="#meridian" transform="rotate(90)"/></g>
+    <g stroke="#fff1ab" stroke-width="2">
+      <ellipse rx="552" ry="158" opacity=".5"/><ellipse rx="485" ry="193" transform="rotate(59)" opacity=".45"/>
+      <path d="M-330 0Q-120-380 126 0Q-100-100-233 0Q-100 240 302 0" stroke-width="4"/>
+      <path d="M-233 0Q54-399 302 0M-330 0Q68 440 302 0" stroke-dasharray="6 9"/>
+    </g>
+    <use href="#point" x="-330"/><use href="#point" x="-233"/><use href="#point" x="126"/><use href="#point" x="302"/>
+    <use href="#point" x="-475" y="80"/><use href="#point" x="398" y="-109"/><use href="#point" x="-250" y="-416"/>
+  </g>
+</svg>

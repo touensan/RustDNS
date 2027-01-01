@@ -1,0 +1,78 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/rustdns-core",
+    "crates/rustdns-db",
+    "crates/rustdns-auth",
+    "crates/rustdns-adapters",
+    "crates/rustdns-domain",
+    "crates/rustdns-worker",
+    "crates/rustdns-http",
+    "crates/rustdns-app",
+]
+
+[workspace.package]
+version = "0.1.4"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[workspace.dependencies]
+# Internal crates
+rustdns-core = { path = "crates/rustdns-core" }
+rustdns-db = { path = "crates/rustdns-db" }
+rustdns-auth = { path = "crates/rustdns-auth" }
+rustdns-adapters = { path = "crates/rustdns-adapters" }
+rustdns-domain = { path = "crates/rustdns-domain" }
+rustdns-worker = { path = "crates/rustdns-worker" }
+rustdns-http = { path = "crates/rustdns-http" }
+
+# Async & Web
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal", "fs", "io-util", "sync", "time"] }
+axum = { version = "0.8", features = ["multipart", "macros"] }
+tower = { version = "0.5", features = ["util"] }
+tower-http = { version = "0.6", features = ["cors", "fs", "trace", "limit", "set-header"] }
+http = "1"
+bytes = "1"
+futures-util = "0.3"
+async-trait = "0.1"
+
+# Database & Precision
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "tls-rustls-ring", "mysql", "chrono", "rust_decimal", "json", "macros"] }
+rust_decimal = { version = "1", features = ["serde", "serde-with-str"] }
+chrono = { version = "0.4", features = ["serde"] }
+chrono-tz = "0.10"
+
+# Serialization & Error & Logging
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["raw_value"] }
+thiserror = "2"
+anyhow = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt", "json"] }
+
+# Auth & Crypto & Captcha
+bcrypt = "0.17"
+jsonwebtoken = "9"
+md-5 = "0.10"
+sha2 = "0.10"
+hmac = "0.12"
+hex = "0.4"
+base64 = "0.22"
+subtle = "2.6"
+rand = "0.8"
+uuid = { version = "1", features = ["v4", "serde"] }
+image = { version = "0.25", default-features = false, features = ["jpeg"] }
+
+# HTTP Client & Static Utils
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
+url = "2"
+mime_guess = "2"
+percent-encoding = "2"
+
+[profile.release]
+opt-level = 2
+strip = "symbols"
+codegen-units = 8
+incremental = false
+debug = false

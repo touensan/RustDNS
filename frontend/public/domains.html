@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="index,follow">
+  <title>公开域名列表 - 实时可用二级域名目录</title>
+  <meta name="description" content="实时同步可用二级域名列表，查看分组、备案类型、微信数字权重、访问状态与月付积分价格。主域名与备案号已脱敏保护，登录后可查看完整域名并新增解析。">
+  <link rel="shortcut icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/seo-themes/public-domains.css?v=20261212b">
+  <style>
+    :root {
+      --brand: #45494f;
+      --brand-deep: #45494f;
+      --brand-soft: #f6f7f8;
+      --brand-text: #45494f;
+      --on-brand: #ffffff;
+      --bg: #f6f7f8;
+      --surface: #ffffff;
+      --surface-2: #f6f7f8;
+      --head: #181b20;
+      --ink: #1e293b;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --line-strong: #cbd5e1;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background-color: #f6f7f8;
+      background-image: linear-gradient(180deg, #f6f7f8 0%, #f6f7f8 100%);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    a { color: inherit; text-decoration: none; }
+    .dom-wrap {
+      width: min(1180px, calc(100% - 28px));
+      margin: 0 auto;
+    }
+    .dom-hd {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: saturate(1.6) blur(14px);
+      -webkit-backdrop-filter: saturate(1.6) blur(14px);
+      border-bottom: 1px solid var(--line);
+    }
+    .dom-hd-in {
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .dom-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .dom-brand img {
+      height: 36px;
+      width: auto;
+      max-width: 196px;
+      object-fit: contain;
+      display: block;
+    }
+    .dom-brand-text {
+      display: none;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--head);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .dom-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .dom-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      padding: 0 14px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      transition: background-color 0.16s, border-color 0.16s, color 0.16s;
+    }
+    .dom-btn-ghost {
+      color: #475569;
+      background: transparent;
+      border-color: var(--line);
+    }
+    .dom-btn-ghost:hover {
+      background: var(--surface-2);
+      color: var(--head);
+    }
+    .dom-btn-outline {
+      color: var(--brand-text);
+      background: #ffffff;
+      border-color: #cdd1d6;
+    }
+    .dom-btn-outline:hover {
+      background: var(--brand-soft);
+    }
+    .dom-btn-primary {
+      color: #ffffff;
+      background: var(--brand);
+      box-shadow: 0 6px 16px rgba(69, 73, 79, 0.2);
+    }
+    .dom-btn-primary:hover {
+      background: var(--brand-deep);
+    }
+    .dom-main {
+      flex: 1 1 auto;
+      padding: 24px 0 48px;
+    }
+    .dom-ft {
+      background: #ffffff;
+      border-top: 1px solid var(--line);
+      padding: 20px 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .dom-ft-in {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .dom-ft-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .dom-ft-links a:hover {
+      color: var(--brand);
+    }
+    @media (max-width: 767px) {
+      .dom-wrap { width: calc(100% - 20px); }
+      .dom-hd-in { min-height: 58px; gap: 8px; }
+      .dom-brand img { height: 30px; max-width: 152px; }
+      .dom-btn { min-height: 34px; padding: 0 10px; font-size: 12.5px; }
+      .dom-btn-hide-sm { display: none; }
+      .dom-main { padding: 14px 0 36px; }
+    }
+    .directory body { background: linear-gradient(var(--brand-soft), #f6f8fa 600px); }
+    .directory .dom-brand img { width: auto; height: 38px; max-width: min(212px, 45vw); object-position: left; }
+    .directory .dom-brand.has-mark .dom-brand-text { display: none !important; }
+    .directory .pd-shell { border-top: 4px solid var(--brand); }
+    .directory .pd-title { letter-spacing: .01em; }
+    .directory .pd-subtitle { max-width: 46em; line-height: 1.8; }
+    .directory .pd-card { border-radius: 12px; box-shadow: none; }
+    .directory .pd-domain-name { font-variant-numeric: tabular-nums; }
+    .directory .pd-card:hover { border-color: var(--brand); }
+    @media (max-width: 520px) {
+      .directory .dom-brand { gap: 6px; }
+      .directory .dom-brand-text { font-size: 14px; }
+      .directory .dom-actions { gap: 2px; }
+      .directory .dom-btn { padding: 0 7px; }
+      .directory .pd-subtitle { font-size: 13px; }
+      .directory .pd-toolbar { gap: 10px; }
+      .directory .pd-mask-badge { max-width: 100%; white-space: normal; border-radius: 12px; }
+      .directory .pd-search { font-size: 16px; }
+    }
+    @media (max-width: 370px) { .directory .dom-btn-ghost { display: none; } }
+  </style>
+</head>
+<body>
+  <header class="dom-hd">
+    <div class="dom-wrap dom-hd-in">
+      <a class="dom-brand" href="/">
+        <img id="domBrandLogo" src="/favicon.svg" alt="RustDNS">
+        <span id="domBrandText" class="dom-brand-text"></span>
+      </a>
+      <div class="dom-actions">
+        <a class="dom-btn dom-btn-ghost" href="/">返回首页</a>
+        <a class="dom-btn dom-btn-outline dom-btn-hide-sm" href="/register">免费注册</a>
+        <a class="dom-btn dom-btn-primary" href="/login">登录控制台</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="dom-main">
+    <div class="dom-wrap">
+      <div data-public-domains
+           data-login-url="/account/records/domains?tab=domains"
+           data-title="公开域名列表"
+           data-subtitle="与控制台实时同步分组、备案类型、微信权重、访问状态与月付积分；为防恶意扫描，公开页对主域名与备案号均已打星号脱敏，登录后可查看完整信息并直接新增解析。"></div>
+    </div>
+  </main>
+
+  <footer class="dom-ft">
+    <div class="dom-wrap dom-ft-in">
+      <span id="domFooterSite">公开域名目录 · 实时同步控制台</span>
+      <div class="dom-ft-links">
+        <a href="/">返回首页</a>
+        <a href="/account/records/domains?tab=domains">前往控制台</a>
+        <a href="/tasks.html?v=flight1">推广达人计划</a>
+        <a href="/api-docs.html">API 文档</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var host = (window.location.hostname || '').toLowerCase();
+      if (host && host !== 'dns.example.com' && host !== 'dnsr1.vma.cc') {
+        var img = document.getElementById('domBrandLogo');
+        var txt = document.getElementById('domBrandText');
+        if (img) img.style.display = 'none';
+        if (txt) {
+          txt.style.display = 'inline-block';
+          txt.textContent = host;
+        }
+        fetch('/seo-themes/brands.json?v=1212', { credentials: 'omit' })
+          .then(function (r) { return r.json(); })
+          .then(function (sites) {
+            var site = sites[host];
+            if (!site) return;
+            var root = document.documentElement;
+            root.classList.add('directory');
+            root.style.setProperty('--brand', site[2] === 'monolith' ? site[4] : site[3]);
+            root.style.setProperty('--brand-deep', site[4]);
+            root.style.setProperty('--brand-text', site[4]);
+            root.style.setProperty('--brand-soft', 'color-mix(in srgb, ' + site[3] + ' 8%, white)');
+            if (txt && txt.textContent === host) txt.textContent = site[1];
+            if (img) {
+              img.alt = site[1];
+              img.onload = function () { img.style.display = 'block'; img.parentElement.classList.add('has-mark'); };
+              var variant = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? '-light-still.svg' : '-light.svg';
+              img.src = '/seo-themes/marks/' + site[0] + variant + '?v=1212b';
+              document.querySelector('link[rel="shortcut icon"]').href = '/seo-themes/site-logos/site-' + site[0] + '.ico';
+            }
+          }).catch(function () {});
+        fetch('/prod-api/dnsr1/public/portal', { credentials: 'omit' })
+          .then(function (r) { return r.json(); })
+          .then(function (res) {
+            var name = res && res.data && res.data.site && res.data.site.name;
+            if (name) {
+              document.title = '公开域名列表 - ' + name;
+              if (txt) txt.textContent = name;
+              var ft = document.getElementById('domFooterSite');
+              if (ft) ft.textContent = name + ' · 公开域名目录';
+            }
+          })
+          .catch(function () {});
+      }
+    })();
+  </script>
+  <script defer src="/seo-themes/public-domains.js?v=20261212c"></script>
+</body>
+</html>

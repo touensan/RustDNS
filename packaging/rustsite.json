@@ -1,0 +1,26 @@
+{
+  "entry": "rustdns",
+  "version": "0.1.21",
+  "health": "/ready",
+  "app": {
+    "schema": 1,
+    "id": "rustdns",
+    "name": "RustDNS",
+    "minManager": "3.0.0",
+    "access": "website",
+    "originEnv": "RUSTDNS_ORIGIN",
+    "mysql": {
+      "host": "RUSTDNS_DB_HOST",
+      "port": "RUSTDNS_DB_PORT",
+      "name": "RUSTDNS_DB_NAME",
+      "user": "RUSTDNS_DB_USER",
+      "password": "RUSTDNS_DB_PASSWORD"
+    },
+    "fields": [
+      {"env": "RUSTDNS_ADMIN_USERNAME", "label": "管理员账号", "type": "text", "firstBoot": true},
+      {"env": "RUSTDNS_ADMIN_EMAIL", "label": "管理员邮箱", "type": "email", "firstBoot": true},
+      {"env": "RUSTDNS_ADMIN_PASSWORD", "label": "登录密码", "type": "password", "firstBoot": true}
+    ],
+    "adminPath": "/login"
+  }
+}

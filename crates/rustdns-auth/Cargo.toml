@@ -1,0 +1,25 @@
+[package]
+name = "rustdns-auth"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+rustdns-core.workspace = true
+async-trait.workspace = true
+base64.workspace = true
+bcrypt.workspace = true
+chrono.workspace = true
+hex.workspace = true
+hmac.workspace = true
+image.workspace = true
+jsonwebtoken.workspace = true
+rand.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+subtle.workspace = true
+tracing.workspace = true
+uuid.workspace = true
+tokio.workspace = true

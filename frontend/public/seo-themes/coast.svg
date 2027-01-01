@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320">
+  <defs>
+    <linearGradient id="dawn" x2="0" y2="1">
+      <stop stop-color="#292d33"/><stop offset=".62" stop-color="#45494f"/><stop offset="1" stop-color="#ffce91"/>
+    </linearGradient>
+    <linearGradient id="tide" x2="0" y2="1"><stop stop-color="#45494f"/><stop offset="1" stop-color="#292d33"/></linearGradient>
+    <linearGradient id="beam"><stop stop-color="#fffad7" stop-opacity="0"/><stop offset="1" stop-color="#fff8d8" stop-opacity=".85"/></linearGradient>
+    <path id="gull" d="M0 0q7-3 10 2q2-6 10-6" fill="none" stroke="#292d33" stroke-linecap="round" stroke-width="2"/>
+  </defs>
+  <path fill="url(#dawn)" d="M0 0h640v200H0z"/>
+  <circle fill="#ffefbd" cx="223" cy="170" r="32"/>
+  <path fill="#292d33" d="M0 128l44 7 28 17 51 9 44 30 157 6 91-50 74-8 67 15 84-37v84H0z"/>
+  <path fill="url(#tide)" d="M0 196h640v124H0z"/>
+  <path fill="#ffe0a2" opacity=".8" d="M183 198h79l-42 5 35 4-57 3 55 6-84 5 60-7-40-5 24-6zM181 230l70-2-42 6zm23 16 24-4-10 5z"/>
+  <path fill="#292d33" d="M0 156l95 26 41 25-74 5-62-4zM640 157l-85 28-47 20 132 12z"/>
+  <path fill="#292d33" d="M640 179l-50 12-29 22-52 4-36-14-51 9-27 21-70 13 315 37z"/>
+  <path fill="url(#beam)" d="M33 59l424 34v9L33 159z"/>
+  <path fill="#f3edda" d="M450 106h22l12 107h-46z"/>
+  <path fill="#bacacc" d="M467 106h5l12 107h-16z"/>
+  <path fill="#cd5647" d="M448 127h26l2 20h-30zM443 171h36l2 21h-40z"/>
+  <path fill="#292d33" d="M441 106h40v6h-40zM447 103V86h28v17h-4V89h-20v14zm-5-17 19-14 19 14zM456 213v-13a5 5 0 0 1 10 0v13zm3-87v-8h4v8zm0 37v-8h4v8z"/>
+  <path fill="#fff5b4" d="M451 89h20v14h-20z"/>
+  <path fill="#181b20" d="M640 195l-97 42-71-14-61 7-51 19-66 16 95 11 57 44h194zM0 255l44 1 69 44 98 20H0z"/>
+  <path fill="none" stroke="#82d0d1" stroke-width="3" stroke-linecap="round" d="M95 236h44m138 0h42m-114 32h50m15 19h58m-183-34h35m-87-33h33m223-3h30"/>
+  <use href="#gull" x="133" y="106"/><use href="#gull" x="173" y="88"/><use href="#gull" x="326" y="131"/>
+</svg>

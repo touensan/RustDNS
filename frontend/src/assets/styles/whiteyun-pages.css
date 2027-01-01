@@ -1,0 +1,144 @@
+/* Retain the DNSR1 editor and its native Element controls. Use the actual pane width. */
+.profile-editor-card { scroll-margin-top: 72px; min-width: 0; }
+.wyp-keys { container: account-keys / inline-size; color: #23344c; }
+.wyp-key-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.wyp-key-pane { min-width: 0; padding: 20px; border: 1px solid #e6e8eb; border-radius: 12px; }
+.wyp-key-pane h3 { display: flex; align-items: center; gap: 9px; margin: 0; font-size: 17px; font-weight: 650; color: #292d33; }
+.wyp-key-pane h3 i { font-size: 20px; color: #45494f; }
+.wyp-key-pane > p { font-size: 13px; color: #62728b; margin: 10px 0 16px; line-height: 21px; min-height: 42px; }
+.wyp-key-switch { display: none; }
+.wyp-key-pane .api-key-panel { margin: 0; padding: 0; background: none; border: 0; box-shadow: none; }
+.wyp-key-pane .api-key-heading { display: block; margin: 0; padding: 0; }
+.wyp-key-pane .api-key-switch, .wyp-key-status {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; margin: 0;
+  padding: 0 12px; background: #f6f7f8; border-radius: 8px; font-size: 13px; color: #41526b; font-weight: 600; min-height: 42px;
+}
+.wyp-key-pane .api-key-actions, .wyp-key-actions, .wyp-key-label { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+.wyp-key-pane .api-key-actions .el-button, .wyp-key-actions .el-button { width: auto; margin: 0; padding: 9px 10px; font-size: 13px; }
+.wyp-key-actions .el-button--text { padding-inline: 2px; }
+.wyp-key-pane .api-key-meta { display: flex; flex-wrap: wrap; margin-top: 12px; gap: 12px; color: #53647b; font-size: 13px; }
+.wyp-key-pane .api-key-meta b { display: block; margin-bottom: 4px; }
+.wyp-key-pane .api-key-value, .wyp-key-pane .el-alert { margin-top: 12px; }
+.wyp-key-row { margin-top: 16px; padding-top: 10px; border-top: 1px solid #e6e8eb; overflow-wrap: anywhere; font-size: 13px; line-height: 22px; color: #506078; }
+.wyp-key-row small { color: #687a91; font-size: 12px; }
+.wyp-key-label { margin: 0 0 3px; flex-wrap: nowrap; }
+.wyp-key-label strong { margin-right: auto; font-size: 14px; color: #203047; }
+.wyp-key-label .el-button { margin-left: 0; flex: none; }
+.wyp-key-label .wyp-key-revoke { color: #ce4646; }
+.wyp-key-permissions { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+.wyp-toolbar { display: flex; align-items: center; margin: 0 0 16px; }
+.wyp-toolbar strong { font-size: 16px; color: #292d33; margin-right: auto; }
+.wyp-empty { text-align: center; padding: 32px 12px 42px; font-size: 14px; }
+.wyp-empty > i { display: block; font-size: 42px; color: #45494f; margin-bottom: 14px; }
+.wyp-empty strong { font-size: 16px; font-weight: 600; color: #26374e; }
+.wyp-empty p { max-width: 310px; margin: 8px auto 20px; line-height: 1.7; color: #657187; text-wrap: pretty; }
+.wyp-method .el-radio-group { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; min-height: 36px; }
+.wyp-method .el-radio { margin: 0; }
+.wyp-consent .el-checkbox, .wyp-consent .el-checkbox__label { white-space: normal; line-height: 1.5; }
+.el-dialog .plan-price-line { display: flex; flex-wrap: wrap; gap: 0 16px; }
+.el-dialog .plan-price-line > span { white-space: nowrap; }
+.wyp-empty p span { white-space: nowrap; }
+@container account-keys (max-width: 600px) {
+  .wyp-key-grid { display: block; }
+  .wyp-key-pane { border: none; padding: 0; }
+  .wyp-key-pane:not(.is-current), .wyp-key-pane h3 { display: none; }
+  .wyp-key-pane > p { min-height: 0; margin: 12px 0; }
+  .wyp-key-switch { display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: #e6e8eb; }
+  .wyp-key-switch button { background: transparent; color: #50627a; flex: 1; padding: 10px 0; border: 0; border-radius: 7px; cursor: pointer; font-weight: 600; font-size: 14px; }
+  .wyp-key-switch button[aria-pressed=true] { color: #45494f; background: #fff; box-shadow: 0 1px 4px #292d3322; }
+}
+@container account-keys (max-width: 315px) {
+  .wyp-key-actions .el-button, .wyp-key-pane .api-key-actions .el-button { padding-inline: 7px; font-size: 12px; }
+  .wyp-key-actions .el-button--text { padding-inline: 0; }
+}
+
+.wyp-retained { margin-top: 10px; line-height: 1.65; }
+.wyp-grant .el-dialog__body { padding-block: 14px; }
+.wyp-grant .el-form-item { margin-bottom: 14px; }
+.wyp-grant .el-form-item__content { min-width: 0; }
+.wyp-grant .el-radio-group { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 20px; min-height: 32px; }
+.wyp-grant .el-radio { margin: 0; }
+.wyp-grant .wyp-actions-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px 8px; }
+.wyp-grant .wyp-actions-grid .el-checkbox { display: flex; align-items: center; margin: 0; min-height: 32px; }
+.wyp-grant .el-form-item__tip, .wyp-expiry-options span { font-size: 12px; color: #64748b; line-height: 1.55; }
+.wyp-grant .el-form-item__tip { margin-top: 4px; }
+.wyp-grant .wyp-expiry { margin-top: 6px; min-width: 0; }
+.wyp-grant .wyp-expiry input { display: block; width: 100%; max-width: 100%; min-width: 0; font: inherit; line-height: normal; text-align: left; }
+.wyp-expiry-options { display: flex; align-items: center; gap: 12px; }
+.wyp-expiry-options span { margin-right: auto; }
+.wyp-grant .wyp-expiry-options .el-button { margin-left: 0; }
+@media (max-width: 640px) {
+  .wyp-grant .el-form-item__label { padding-bottom: 2px; line-height: 24px; }
+  .wyp-grant .el-form-item { margin-bottom: 12px; }
+  .wyp-grant .el-dialog__footer { padding-top: 4px; }
+}
+
+.wyp-modes { display: flex; margin-right: auto; gap: 20px; }
+.wyp-modes button, .wyp-crumb, .wyp-file-name { appearance: none; background: none; border: 0; padding: 0; font: inherit; text-align: left; cursor: pointer; color: inherit; }
+.wyp-modes button { white-space: nowrap; padding: 9px 0; color: #64748b; font-size: 15px; font-weight: 600; border-bottom: 2px solid transparent; }
+.wyp-modes button[aria-pressed="true"] { color: #45494f; border-color: currentColor; }
+.wyp-files { font-size: 14px; color: #243650; }
+.wyp-file-bar, .wyp-trail, .wyp-file-row, .wyp-file-name, .wyp-file-summary, .wyp-file-summary > div, .wyp-file-actions, .wyp-file-tools { display: flex; align-items: center; gap: 10px; }
+.wyp-file-bar, .wyp-file-row, .wyp-file-summary { justify-content: space-between; }
+.wyp-trail, .wyp-file-summary, .wyp-file-actions, .wyp-file-summary > div { flex-wrap: wrap; }
+.wyp-file-bar { border-top: 1px solid #e6e8eb; padding: 18px 0 8px; }
+.wyp-file-bar .el-input { width: 168px; }
+.wyp-trail { font-weight: 600; overflow-wrap: anywhere; min-height: 34px; }
+.wyp-crumb { color: #62728a; }
+.wyp-crumb:last-child { color: #203047; }
+.wyp-file-note, .wyp-files .wyp-file-summary { font-size: 13px; line-height: 1.65; color: #64748b; margin: 4px 0 14px; }
+.wyp-file-summary { padding: 8px 14px; background: #f6f7f8; border-radius: 9px; }
+.wyp-file-actions { margin: 12px 0 18px; }
+.wyp-files .el-button + .el-button { margin-left: 0; }
+.wyp-file-row { border-bottom: 1px solid #e6e8eb; padding: 14px 6px; gap: 14px; }
+.wyp-file-row:last-child { border-bottom: none; }
+.wyp-file-list { margin-top: 6px; }
+.wyp-file-name { min-width: 0; flex: 1; padding-block: 3px; }
+.wyp-file-name:hover strong, .wyp-crumb:hover { color: #45494f; }
+.wyp-file-name > i, .wyp-no-files i { flex: none; font-size: 23px; color: #45494f; }
+.wyp-file-name i.el-icon-folder { color: #dd911a; }
+.wyp-file-name span { min-width: 0; overflow-wrap: anywhere; }
+.wyp-file-name small { font-size: 12px; color: #738297; display: block; margin-top: 4px; }
+.wyp-file-tools .el-button, .wyp-file-summary .el-button { font-size: 13px; padding: 6px 0; }
+.wyp-files .wyp-danger { color: #cc4654; }
+.wyp-no-files { text-align: center; color: #8290a6; padding: 36px 0; }
+.wyp-file-editor .el-textarea { margin: 14px 0; }
+.wyp-file-editor .el-textarea__inner { font: 14px/1.6 ui-monospace, monospace; }
+.wyp-guide .el-dialog__footer .el-button + .el-button { margin-left: 10px; }
+.wyp-guide .el-dialog__body { padding-top: 5px; font-size: 14px; line-height: 1.7; color: #53647b; }
+.wyp-guide h3, .wyp-guide h4, .wyp-guide summary { color: #292d33; font-weight: 600; font-size: 15px; margin: 18px 0 4px; }
+.wyp-guide summary { cursor: pointer; }
+.wyp-guide p { margin: 4px 0 12px; font-weight: 400; word-break: normal; overflow-wrap: anywhere; }
+.wyp-guide .wyp-guide-start { background: #f6f7f8; border: 1px solid #fff6c4; border-radius: 12px; padding: 14px 16px; }
+.wyp-guide h3 { margin-top: 0; font-size: 16px; }
+.wyp-guide-start a { color: #45494f; margin-left: 12px; white-space: nowrap; }
+.wyp-command { display: grid; grid-template-columns: 1fr auto; align-items: center; border: 1px solid #e4ebf3; border-radius: 8px; padding: 6px 12px 10px; margin-top: 8px; }
+.wyp-command .el-button { padding: 6px 0; }
+.wyp-command code { grid-column: 1/-1; background: none; color: #292d33; padding: 0; font: 13px/1.6 ui-monospace,monospace; white-space: pre-wrap; word-break: normal; overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  .wyp-modes { gap: 12px; }
+  .wyp-modes button { font-size: 14px; }
+  .wyp-toolbar > .el-button { padding: 7px; }
+  .wyp-toolbar > .el-button + .el-button { margin-left: 6px; }
+  .wyp-file-row { flex-wrap: wrap; gap: 6px 12px; }
+  .wyp-file-row:has(.wyp-file-tools .el-button:nth-child(3)) .wyp-file-name { min-width: 100%; }
+  .wyp-file-tools { gap: 14px; flex-wrap: wrap; }
+  .wyp-file-actions { gap: 8px; }
+  .wyp-file-actions .el-button { padding: 9px 10px; }
+  .wyp-guide .el-dialog__body { padding-left: 16px; padding-right: 16px; }
+}
+
+.wyp-accounts { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(234px,1fr); align-items:start; gap:20px }
+.wyp-accounts .wyp-key-pane h3 { display:flex }
+.wyp-accounts .wyp-key-actions { flex-wrap:wrap }
+.wyp-access { padding:18px 20px; border-radius:12px; background:#f6f7f8; color:#292d33 }
+.wyp-access h3 { font-size:16px; margin:0 0 6px }
+.wyp-access a { display:flex; align-items:center; gap:12px; padding:16px 0; border-bottom:1px solid #e6e8eb; color:#45494f; font-size:14px; font-weight:600 }
+.wyp-access i:first-child { font-size:19px }
+.wyp-access i:last-child { margin-left:auto }
+.wyp-access small,.wyp-access p,.wyp-existing { display:block; font-size:13px; font-weight:400; color:#546b85; margin:6px 0 0; line-height:1.55 }
+.wyp-access p { margin-top:14px }
+.wyp-grant-groups strong { display:block; font-size:13px; color:#465a76 }
+.wyp-grant .wyp-grant-groups .wyp-actions-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 6px }
+@media(max-width:940px) { .wyp-accounts { grid-template-columns:1fr } .wyp-accounts .wyp-key-pane { border:none; padding:0 } }
+@media(max-width:425px) { .wyp-grant-groups .el-checkbox .el-checkbox__label { font-size:13px; padding-left:6px } }

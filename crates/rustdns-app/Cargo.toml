@@ -1,0 +1,25 @@
+[package]
+name = "rustdns-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "rustdns"
+path = "src/main.rs"
+
+[dependencies]
+rustdns-core.workspace = true
+rustdns-db.workspace = true
+rustdns-auth.workspace = true
+rustdns-adapters.workspace = true
+rustdns-domain.workspace = true
+rustdns-worker.workspace = true
+rustdns-http.workspace = true
+anyhow.workspace = true
+axum.workspace = true
+bcrypt.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true

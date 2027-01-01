@@ -1,0 +1,60 @@
+CREATE TABLE IF NOT EXISTS `dnsr1_exchange_code` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `tenant_id` BIGINT NOT NULL,
+  `code_value` VARCHAR(64) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
+  `source_type` VARCHAR(32) NOT NULL DEFAULT 'MANUAL',
+  `source_id` BIGINT NULL,
+  `owner_user_id` BIGINT NULL,
+  `reward_points` DECIMAL(18,4) NOT NULL,
+  `description` VARCHAR(500) NOT NULL,
+  `status` VARCHAR(16) NOT NULL DEFAULT 'UNUSED',
+  `expires_time` DATETIME(6) NULL,
+  `redeemed_by_user_id` BIGINT NULL,
+  `redeemed_time` DATETIME(6) NULL,
+  `ledger_id` BIGINT NULL,
+  `create_by` VARCHAR(128) NOT NULL,
+  `create_time` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  UNIQUE KEY `uk_code` (`code_value`),
+  UNIQUE KEY `uk_source` (`tenant_id`,`source_type`,`source_id`),
+  UNIQUE KEY `uk_ledger` (`ledger_id`),
+  KEY `ix_owner` (`tenant_id`,`owner_user_id`,`id`),
+  KEY `ix_status` (`tenant_id`,`status`,`id`)
+) ENGINE=InnoDB ROW_FORMAT=DYNAMIC DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `dnsr1_reward_task` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `tenant_id` BIGINT NOT NULL,
+  `task_code` VARCHAR(32) NOT NULL,
+  `task_name` VARCHAR(128) NOT NULL,
+  `description` VARCHAR(500) NULL,
+  `reward_points` DECIMAL(18,4) NOT NULL,
+  `action_url` VARCHAR(500) NULL,
+  `requirements` VARCHAR(1000) NULL,
+  `content_html` MEDIUMTEXT NULL,
+  `sort_order` INT NOT NULL DEFAULT 100,
+  `status` CHAR(1) NOT NULL DEFAULT '0',
+  `create_by` VARCHAR(128) NOT NULL,
+  `create_time` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  `update_by` VARCHAR(128) NULL,
+  `update_time` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+  UNIQUE KEY `uk_task` (`tenant_id`,`task_code`),
+  KEY `ix_visible` (`tenant_id`,`status`,`sort_order`,`id`)
+) ENGINE=InnoDB ROW_FORMAT=DYNAMIC DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `rustdns_dns_charge` (
+  `ledger_id` BIGINT NOT NULL PRIMARY KEY,
+  `task_id` BIGINT NOT NULL,
+  `record_id` BIGINT NOT NULL,
+  `record_version` BIGINT UNSIGNED NOT NULL,
+  `tenant_id` BIGINT NOT NULL,
+  `user_id` BIGINT NOT NULL,
+  `status` VARCHAR(16) NOT NULL DEFAULT 'PENDING',
+  `reversal_id` BIGINT NULL,
+  `reason` VARCHAR(500) NULL,
+  `resolved_by` BIGINT NULL,
+  `create_time` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  `update_time` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+  UNIQUE KEY `uk_reversal` (`reversal_id`),
+  KEY `ix_task` (`task_id`,`ledger_id`),
+  KEY `ix_review` (`tenant_id`,`status`,`ledger_id`)
+) ENGINE=InnoDB ROW_FORMAT=DYNAMIC DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

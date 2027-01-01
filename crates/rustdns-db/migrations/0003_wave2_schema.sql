@@ -1,0 +1,200 @@
+CREATE TABLE IF NOT EXISTS `dnsr1_domain_tag` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `tag_code` VARCHAR(128) NOT NULL UNIQUE,
+  `tag_name` VARCHAR(255) NOT NULL,
+  `tag_type` VARCHAR(64) NOT NULL,
+  `status` CHAR(1) NOT NULL DEFAULT '0',
+  `sort_order` INT NOT NULL DEFAULT 0,
+  `del_flag` CHAR(1) NOT NULL DEFAULT '0',
+  `create_by` VARCHAR(128) NOT NULL DEFAULT '',
+  `create_time` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  `update_by` VARCHAR(128) NOT NULL DEFAULT '',
+  `update_time` DATETIME(6) NULL
+) ENGINE=InnoDB ROW_FORMAT=DYNAMIC DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `dnsr1_discount_template` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `template_name` VARCHAR(255) NOT NULL,
+  `activity_name` VARCHAR(255) NULL,
+  `monthly_rate` DECIMAL(10,4) NOT NULL,
+  `quarterly_rate` DECIMAL(10,4) NOT NULL,
+  `semiannual_rate` DECIMAL(10,4) NOT NULL,
+  `yearly_rate` DECIMAL(10,4) NOT NULL,
+  `status` CHAR(1) NOT NULL DEFAULT '0',
+  `sort_order` INT NOT NULL DEFAULT 0,
+  `tenant_id` BIGINT NOT NULL DEFAULT 0,
+  `del_flag` CHAR(1) NOT NULL DEFAULT '0',
+  `create_by` VARCHAR(128) NOT NULL DEFAULT '',
+  `create_time` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  `update_by` VARCHAR(128) NOT NULL DEFAULT '',
+  `update_time` DATETIME(6) NULL
+) ENGINE=InnoDB ROW_FORMAT=DYNAMIC DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `dnsr1_dns_sync_task` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `record_id` BIGINT NOT NULL,
+  `record_no` VARCHAR(128) NOT NULL,
+  `record_version` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `operation` VARCHAR(64) NOT NULL,
+  `status` VARCHAR(32) NOT NULL DEFAULT 'PENDING',
+  `priority` INT NOT NULL DEFAULT 50,
+  `attempts` INT NOT NULL DEFAULT 0,
+  `max_attempts` INT NOT NULL DEFAULT 10,
+  `next_run_time` DATETIME(6) NOT NULL,
+  `lease_owner` BINARY(16) NULL,
+  `lease_until` DATETIME(6) NULL,
+  `fencing_token` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `request_payload` MEDIUMTEXT NULL,
+  `last_error` MEDIUMTEXT NULL,
+  `create_by` VARCHAR(128) NOT NULL DEFAULT '',
+  `create_time` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  `update_by` VARCHAR(128) NOT NULL DEFAULT '',
+  `update_time` DATETIME(6) NULL,
+  `remark` VARCHAR(500) NULL,
+  KEY `ix_due` (`status`, `next_run_time`, `priority`, `id`),
+  KEY `ix_lease` (`status`, `lease_until`, `id`),
+  KEY `ix_record` (`record_id`, `status`, `id`),
+  KEY `ix_no` (`record_no`, `id`)
+) ENGINE=InnoDB ROW_FORMAT=DYNAMIC DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `dnsr1_dns_pause_window` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `record_id` BIGINT NOT NULL UNIQUE,
+  `record_no` VARCHAR(128) NOT NULL,
+  `fqdn` VARCHAR(255) NOT NULL,
+  `user_id` BIGINT NOT NULL,
+  `tenant_id` BIGINT NOT NULL DEFAULT 0,
+  `domain_id` BIGINT NOT NULL,
+  `paused_at` DATETIME(6) NOT NULL,
+  `task_id` BIGINT NULL,
+  KEY `ix_due` (`paused_at`, `record_id`)
+) ENGINE=InnoDB ROW_FORMAT=DYNAMIC DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `dnsr1_dns_operation_log` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `record_id` BIGINT NOT NULL,
+  `record_no` VARCHAR(128) NOT NULL,
+  `operation` VARCHAR(64) NOT NULL,
+  `request_payload` MEDIUMTEXT NULL,
+  `response_body` MEDIUMTEXT NULL,
+  `success` TINYINT(1) NOT NULL DEFAULT 1,
+  `message` VARCHAR(500) NULL,
+  `create_by` VARCHAR(128) NOT NULL DEFAULT '',
+  `create_time` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  KEY `ix_record` (`record_id`, `id`)
+) ENGINE=InnoDB ROW_FORMAT=DYNAMIC DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `dnsr1_legacy_api_access_log` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `endpoint` VARCHAR(255) NOT NULL,
+  `user_id` BIGINT NULL,
+  `tenant_id` BIGINT NOT NULL DEFAULT 0,
+  `token_hash` CHAR(64) NULL,
+  `success` TINYINT(1) NOT NULL DEFAULT 1,
+  `message` VARCHAR(500) NULL,
+  `request_summary` TEXT NULL,
+  `create_time` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  KEY `ix_user_time` (`user_id`, `create_time`)
+) ENGINE=InnoDB ROW_FORMAT=DYNAMIC DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `dnsr1_proxy_node` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `node_code` VARCHAR(128) NOT NULL,
+  `node_name` VARCHAR(255) NOT NULL,
+  `node_url` VARCHAR(1024) NOT NULL,
+  `entry_host` VARCHAR(255) NULL,
+  `bt_config_ref` VARCHAR(255) NULL,
+  `health_status` VARCHAR(64) NOT NULL DEFAULT 'UNKNOWN',
+  `capacity_limit` INT NOT NULL DEFAULT 0,
+  `used_capacity` INT NOT NULL DEFAULT 0,
+  `last_check_time` DATETIME(6) NULL,
+  `last_check_message` VARCHAR(500) NULL,
+  `last_bt_status` VARCHAR(64) NULL,
+  `status` CHAR(1) NOT NULL DEFAULT '0',
+  `config_json` MEDIUMTEXT NULL,
+  `tenant_id` BIGINT NOT NULL DEFAULT 0,
+  `del_flag` CHAR(1) NOT NULL DEFAULT '0',
+  `create_by` VARCHAR(128) NOT NULL DEFAULT '',
+  `create_time` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  `update_by` VARCHAR(128) NOT NULL DEFAULT '',
+  `update_time` DATETIME(6) NULL,
+  UNIQUE KEY `uk_node_code` (`tenant_id`, `node_code`)
+) ENGINE=InnoDB ROW_FORMAT=DYNAMIC DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `dnsr1_proxy_site` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `mapping_no` VARCHAR(128) NOT NULL UNIQUE,
+  `record_id` BIGINT NOT NULL,
+  `active_record_id` BIGINT NULL,
+  `user_id` BIGINT NOT NULL,
+  `tenant_id` BIGINT NOT NULL DEFAULT 0,
+  `node_id` BIGINT NOT NULL,
+  `bt_site_id` BIGINT NULL,
+  `site_name` VARCHAR(255) NOT NULL,
+  `access_domain` VARCHAR(255) NOT NULL,
+  `origin_url` VARCHAR(1024) NOT NULL,
+  `proxy_path` VARCHAR(512) NOT NULL,
+  `proxy_host_header` VARCHAR(255) NOT NULL,
+  `proxy_timeout_seconds` INT NOT NULL,
+  `cache_enabled` INT NOT NULL DEFAULT 0,
+  `ssl_enabled` INT NOT NULL DEFAULT 0,
+  `force_https` INT NOT NULL DEFAULT 0,
+  `rewrite_config_path` VARCHAR(512) NOT NULL,
+  `proxy_config` MEDIUMTEXT NOT NULL,
+  `status` VARCHAR(64) NOT NULL DEFAULT 'PENDING',
+  `bind_status` VARCHAR(64) NOT NULL DEFAULT 'PENDING',
+  `proxy_status` VARCHAR(64) NOT NULL DEFAULT 'PENDING',
+  `last_action` VARCHAR(64) NULL,
+  `last_success` INT NOT NULL DEFAULT 0,
+  `last_message` VARCHAR(500) NULL,
+  `last_action_time` DATETIME(6) NULL,
+  `last_operation_id` BIGINT NULL,
+  `del_flag` CHAR(1) NOT NULL DEFAULT '0',
+  `create_by` VARCHAR(128) NOT NULL DEFAULT '',
+  `create_time` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  `update_by` VARCHAR(128) NOT NULL DEFAULT '',
+  `update_time` DATETIME(6) NULL,
+  `remark` VARCHAR(500) NULL,
+  UNIQUE KEY `uk_active_record` (`active_record_id`),
+  KEY `ix_record` (`record_id`),
+  KEY `ix_node` (`node_id`, `del_flag`),
+  KEY `ix_tenant` (`tenant_id`, `del_flag`)
+) ENGINE=InnoDB ROW_FORMAT=DYNAMIC DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `dnsr1_proxy_operation_log` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `node_id` BIGINT NULL,
+  `proxy_site_id` BIGINT NULL,
+  `record_id` BIGINT NULL,
+  `mapping_no` VARCHAR(128) NULL,
+  `operation` VARCHAR(64) NOT NULL,
+  `request_payload` MEDIUMTEXT NULL,
+  `response_status` INT NULL,
+  `response_body` MEDIUMTEXT NULL,
+  `success` TINYINT(1) NOT NULL DEFAULT 1,
+  `message` VARCHAR(500) NULL,
+  `tenant_id` BIGINT NOT NULL DEFAULT 0,
+  `create_by` VARCHAR(128) NOT NULL DEFAULT '',
+  `create_time` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  KEY `ix_site` (`proxy_site_id`, `id`)
+) ENGINE=InnoDB ROW_FORMAT=DYNAMIC DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `dnsr1_point_ledger` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `ledger_no` VARCHAR(64) NOT NULL UNIQUE,
+  `idempotency_key` VARCHAR(128) NULL,
+  `user_id` BIGINT NOT NULL,
+  `biz_type` VARCHAR(64) NOT NULL,
+  `direction` VARCHAR(16) NOT NULL,
+  `change_points` DECIMAL(18,4) NOT NULL,
+  `balance_before` DECIMAL(18,4) NOT NULL,
+  `balance_after` DECIMAL(18,4) NOT NULL,
+  `related_order_no` VARCHAR(128) NULL,
+  `related_id` BIGINT NULL,
+  `description` VARCHAR(500) NULL,
+  `tenant_id` BIGINT NOT NULL DEFAULT 0,
+  `create_by` VARCHAR(128) NOT NULL DEFAULT '',
+  `create_time` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  UNIQUE KEY `uk_idem` (`tenant_id`, `user_id`, `biz_type`, `idempotency_key`),
+  KEY `ix_user_time` (`user_id`, `id`)
+) ENGINE=InnoDB ROW_FORMAT=DYNAMIC DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -1,0 +1,54 @@
+/* One invitation code treatment across the homepage, claim page and account. */
+.wy-invite{display:flex;align-items:center;gap:14px;max-width:100%;margin:4px 0 0}
+.wy-invite .wy-code{display:block;color:#45494f;font:800 42px/1.16 system-ui,-apple-system,sans-serif;letter-spacing:.045em;font-variant-ligatures:none;text-transform:none;-webkit-user-select:all;user-select:all;overflow-wrap:anywhere;min-width:0}
+.wy-invite .wy-copy,.wy-center .wy-invite .wy-copy{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1px solid #cdd1d6;border-radius:10px;background:#ffffffc9;color:#292d33;font:600 14px/1.4 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;min-height:38px;min-width:72px;padding:6px 11px;cursor:pointer;flex:none;white-space:nowrap;touch-action:manipulation}
+.wy-invite .wy-copy:before{content:'';display:block;width:10px;height:12px;border:1.6px solid;border-radius:3px;box-shadow:-3px -3px 0 -1px white,-4px -4px 0 -1px currentColor;box-sizing:border-box;margin:3px 2px 0 3px}
+.wy-invite .wy-copy:active{background:#fff6c4}
+.wy-invite .wy-copy:focus-visible{outline:3px solid #45494f66;outline-offset:2px}
+.wy-invite .wy-copy[hidden],.wy-invite[hidden]{display:none!important}
+.wy-invite .wy-copy:disabled{opacity:.55}
+@media(max-width:700px){
+ .wy-invite{gap:10px;margin-top:1px}
+ .wy-invite .wy-code{font-size:36px}
+ .wy-invite .wy-copy,.wy-center .wy-invite .wy-copy{min-height:36px;min-width:63px;font-size:13px;padding:6px 9px}
+}
+@media(max-width:370px){
+ .wy-invite .wy-code{font-size:31px}
+ .wy-invite{gap:7px}
+}
+
+/* The public landing page and the homepage share the same invitation. */
+.intro .wy-offer,.wy-pass .wy-offer{max-width:60%;margin:20px 0 12px}
+.wy-offer .wy-label{display:block;color:#292d33;font-size:16px;font-weight:650;line-height:1.45}
+.wy-offer .wy-copy{font-weight:600}
+.wy-offer .wy-copy:before{width:11px;height:13px}
+.wy-offer .wy-invite{margin-top:0}
+.wy-pass .wy-offer + p,.intro .wy-offer + p{font-size:16px;color:#292d33;font-weight:600;margin:0}
+.wy-pass .wy-offer + p{margin-bottom:20px}
+.wy-pass .wy-offer[hidden]{display:none}
+.wy-pass .wy-invite{min-height:48px}
+.intro .wy-offer + p{position:relative}
+.pass .register p,.pass .step-tip{font-size:14px;color:#516a8a;margin-top:8px}
+.pass .register a,.pass .register button{font-size:14px;cursor:pointer}
+.pass .register .register-link{background:#fff6c4}
+.pass #shareLink{border:1px solid #e6e8eb;color:#292d33;font-weight:550}
+@media(min-width:801px){
+ .intro .plane{width:min(72%,320px);bottom:-22px}
+}
+@media(max-width:800px){
+ .intro .wy-offer,.wy-pass .wy-offer{margin:14px 0 12px}
+ .wy-offer .wy-label{font-size:14px}
+ .intro .wy-offer + p,.wy-pass .wy-offer + p{font-size:14px}
+ .intro .plane{width:min(46%,215px);top:3px}
+ .pass .register p,.pass .step-tip{font-size:13px}
+}
+@media(max-width:680px){
+ .wy-pass .wy-offer{margin:14px 0}
+ .wy-pass .wy-invite{min-height:40px}
+ .wy-pass .wy-offer + p{margin-bottom:14px}
+ .wy-pass:has(.wy-offer):before{width:42%;top:36px}
+}
+@media(max-width:370px){
+ .intro .wy-offer + p,.wy-pass .wy-offer + p,.pass .register a,.pass .register button{font-size:13px}
+ .intro .plane{top:12px;width:44%}
+}
