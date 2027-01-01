@@ -21,6 +21,10 @@ const VERSIONS: &[(u64, &str)] = &[(1, SCHEMA), (2, SEED), (3, WAVE2_SCHEMA), (4
 ];
 pub(crate) const INSTALL: u64 = 999_000_001;
 
+fn newer_migration(version: u64) -> bool {
+    version != INSTALL && version > VERSIONS.last().unwrap().0
+}
+
 // Embedded scripts use whole-line comments and no semicolons in literals.
 fn statements(script: &str) -> Vec<String> {
     script.lines().map(str::trim).filter(|s| !s.is_empty() && !s.starts_with("--") && !s.starts_with('#'))
@@ -132,22 +136,34 @@ async fn migrate(conn: &mut MySqlConnection, key: &str) -> AppResult<u64> {
     let mut ddl = statements(SCHEMA);
     ddl.extend(statements(WAVE2_SCHEMA));
     for &(_, script) in VERSIONS[4..7].iter().chain(&VERSIONS[8..11]).chain(&VERSIONS[12..13]) { ddl.extend(statements(script)); }
-    if names.iter().any(|name| !ddl.iter().any(|stmt| stmt.split('`').nth(1) == Some(name.as_str()))) {
-        return Err(conflict("检测到未知数据表，请使用独立迁移工具"));
-    }
     sqlx::query(&ddl[0]).execute(&mut *conn).await.map_err(db)?;
     verify_table(conn, &ddl[0]).await?;
-    let history = sqlx::query("SELECT `version` FROM `rustdns_schema_migration`")
+    let history = sqlx::query("SELECT `version`,`state` FROM `rustdns_schema_migration`")
         .fetch_all(&mut *conn).await.map_err(db)?;
     let has_schema = history.iter().any(|r| r.try_get::<u64, _>(0).ok() == Some(1));
     if !has_schema && names.iter().any(|name| name != "rustdns_schema_migration") {
         return Err(conflict("已有数据表但缺少迁移记录"));
     }
+    let mut newer = false;
+    let mut known_applied = 0;
     for row in history {
         let v: u64 = row.try_get(0).map_err(db)?;
+        if newer_migration(v) && row.try_get::<String, _>(1).map_err(db)? == "applied" {
+            newer = true;
+            continue;
+        }
         if v != INSTALL && !VERSIONS.iter().any(|(id, _)| *id == v) {
             return Err(conflict("未知迁移版本"));
         }
+        if v != INSTALL && row.try_get::<String, _>(1).map_err(db)? == "applied" {
+            known_applied += 1;
+        }
+    }
+    if newer && known_applied != VERSIONS.len() {
+        return Err(conflict("较新数据库缺少已完成的基础迁移"));
+    }
+    if !newer && names.iter().any(|name| !ddl.iter().any(|stmt| stmt.split('`').nth(1) == Some(name.as_str()))) {
+        return Err(conflict("检测到未知数据表，请使用独立迁移工具"));
     }
     let mut latest = 0;
     for &(version, script) in VERSIONS {
@@ -297,6 +313,7 @@ impl BootstrapRepo for MySqlRepo {
             let version: u64 = row.try_get("version").map_err(db)?;
             let state: String = row.try_get("state").map_err(db)?;
             let checksum: Vec<u8> = row.try_get("checksum").map_err(db)?;
+            if state == "applied" && newer_migration(version) { continue; }
             if state != "applied" || (version != INSTALL && !VERSIONS.iter().any(|(v, _)| *v == version)) {
                 clean = false;
                 continue;
@@ -323,6 +340,14 @@ impl BootstrapRepo for MySqlRepo {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn migration_boundary_excludes_install_and_known_versions() {
+        assert!(!newer_migration(INSTALL));
+        assert!(!newer_migration(0));
+        assert!(VERSIONS.iter().all(|(v, _)| !newer_migration(*v)));
+        assert!(newer_migration(VERSIONS.last().unwrap().0 + 1));
+    }
 
     #[test]
     fn mysql_57_syntax() {

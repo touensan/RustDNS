@@ -54,6 +54,20 @@ impl DnsSyncWorker {
         Self { repo, aggregate_dns, config_source, owner: random_owner(), batch_size, lease_secs }
     }
 
+    // The supervisor claims one item at a time so leases do not age in a local queue.
+    pub(crate) async fn drain_until_stopped(
+        &self, limit: u32, stop: &tokio::sync::watch::Receiver<bool>,
+    ) -> AppResult<usize> {
+        let mut total = 0;
+        for _ in 0..limit {
+            if *stop.borrow() { break; }
+            let n = self.drain_once().await?;
+            if n == 0 { break; }
+            total += n;
+        }
+        Ok(total)
+    }
+
     pub async fn drain_once(&self) -> AppResult<usize> {
         if self.config_source.external_calls_paused().await? {
             return Ok(0);

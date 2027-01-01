@@ -58,7 +58,7 @@
 
 ### 第三步　安装 Rust 站点管理器
 
-下载 **[rustsite.zip](https://github.com/touensan/baiyun-bt-rustsite/releases/latest/download/rustsite.zip)**，不要解压。在「软件商店 → 第三方应用」点 **导入插件** 上传，装好后点 **设置**。管理器只装一次，已有 3.x 版本就跳过。
+下载 **[rustsite.zip](https://github.com/touensan/baiyun-bt-rustsite/releases/latest/download/rustsite.zip)**，不要解压。在「软件商店 → 第三方应用」点 **导入插件** 上传，装好后点 **设置**。0.1.22 需要管理器 3.3.0 或更高版本，旧管理器请先升级。满足管理器条件的站点可从 0.1.21 平滑更新。
 
 ![在第三方应用导入 rustsite.zip，再点设置](docs/images/bt-import.png)
 
@@ -147,6 +147,8 @@ bash packaging/build.sh
 cd release
 sha256sum -c SHA256SUMS
 ```
+
+为兼容更新前已打开的页面，构建脚本会用 curl 下载并核验 0.1.21 正式包，只补齐新版缺少的哈希脚本。离线构建可用 `RUSTDNS_PREVIOUS_ZIP` 指定源码目录外的该版本安装包。
 
 脚本按 Git 索引（或无 `.git` 时的已审核源码文件树）复制已审核文件，分别构建后端和前端，执行 Rust 测试及许可审计，输出安装包、校验和和 audit.json。已有 release 目录时停止。
 

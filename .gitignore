@@ -17,3 +17,7 @@ target/
 /frontend/dist/
 !/.github/
 /release/
+
+!/tools/
+/tools/*
+!/tools/smooth_acceptance.py

@@ -303,6 +303,11 @@ impl AppConfig {
 
         self.ensure_data_dirs()?;
         let key_path = self.data_dir.join("secrets").join("jwt.key");
+        // Serialize first creation as well as reads; never expose a partial key.
+        let guard = fs::OpenOptions::new().create(true).truncate(false).write(true)
+            .open(key_path.with_extension("lock"))
+            .map_err(|_| AppError::Internal("cannot open signing key lock".into()))?;
+        guard.lock().map_err(|_| AppError::Internal("cannot lock signing key".into()))?;
         if key_path.exists() {
             let content = fs::read_to_string(&key_path)
                 .map_err(|e| AppError::Internal(format!("failed to read jwt key: {e}")))?;

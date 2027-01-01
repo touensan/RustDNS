@@ -11,6 +11,14 @@ use sha2::{Digest, Sha256};
 use std::time::Duration;
 use tokio::time::timeout;
 
+// Keep reset responses independent of account existence, but wait for accepted
+// recovery requests once the HTTP listener and active handlers have drained.
+static RECOVERY: tokio::sync::RwLock<()> = tokio::sync::RwLock::const_new(());
+
+pub async fn drain_recovery_mail() {
+    drop(RECOVERY.write().await);
+}
+
 pub fn router() -> Router<AppState> {
     Router::new()
         .route("/register/emailCode", post(reg_code))
@@ -241,7 +249,9 @@ async fn reset_code(
     s.auth.mail_captcha(&c.uuid, &c.code).await?;
     throttle(&s, &ip, &email, "reset").await?;
     // Return the same result and avoid waiting for SMTP only for existing accounts.
+    let pending = RECOVERY.read().await;
     tokio::spawn(async move {
+        let _pending = pending;
         if let Ok(Some(user)) = s.system.find_user_by_login(&email).await
             && user.status == "0"
             && user.del_flag == "0"
@@ -304,10 +314,11 @@ async fn profile_code(
     ok()
 }
 
-async fn notify(db: &MySqlRepo, j: &Job) -> AppResult<bool> {
+async fn notify(db: &MySqlRepo, j: &Job, stop: &tokio::sync::watch::Receiver<bool>) -> AppResult<Option<bool>> {
+    let started = tokio::time::Instant::now();
     let cfg = db.mail_settings(j.tenant_id).await?;
     if !cfg.send() || !db.current_event(j).await? {
-        return Ok(false);
+        return Ok(Some(false));
     }
     let admin = j.target == "ADMIN";
     let key = match (j.kind.as_str(), admin) {
@@ -318,7 +329,7 @@ async fn notify(db: &MySqlRepo, j: &Job) -> AppResult<bool> {
         (_, false) => "mail.notifyUserOnRecord",
     };
     if !cfg.enabled(key) {
-        return Ok(false);
+        return Ok(Some(false));
     }
     let email = if admin {
         cfg.get("mail.adminNotifyEmails").to_owned()
@@ -348,11 +359,14 @@ async fn notify(db: &MySqlRepo, j: &Job) -> AppResult<bool> {
             format!("{}:{}:{}", j.tenant_id, j.id, recipient).as_bytes(),
         ));
         let id = format!("rustdns-{hash}");
-        if admin && db.mail_receipt(&id).await? {
+        if db.mail_receipt(&id).await? {
             sent = true;
             continue;
         }
-        send(
+        if *stop.borrow() || started.elapsed() >= Duration::from_secs(45) {
+            return Ok(None);
+        }
+        timeout(Duration::from_secs(20), send(
             &cfg,
             j.tenant_id,
             Some(Message {
@@ -361,19 +375,18 @@ async fn notify(db: &MySqlRepo, j: &Job) -> AppResult<bool> {
                 text: &text,
                 id: &id,
             }),
-        )
-        .await?;
-        if admin {
-            db.save_mail_receipt(&id, j).await?;
-        }
+        ))
+        .await.map_err(|_| unavailable())??;
+        db.save_mail_receipt(&id, j).await?;
         sent = true;
     }
-    Ok(sent)
+    Ok(Some(sent))
 }
 
-async fn tick(db: &MySqlRepo) -> AppResult<()> {
+async fn tick(db: &MySqlRepo, stop: &tokio::sync::watch::Receiver<bool>) -> AppResult<()> {
     db.collect_mail().await?;
     for _ in 0..50 {
+        if *stop.borrow() { break; }
         let owner = *uuid::Uuid::new_v4().as_bytes();
         let Some(job) = db.claim_mail(&owner).await? else {
             break;
@@ -381,9 +394,10 @@ async fn tick(db: &MySqlRepo) -> AppResult<()> {
         let status = if job.attempts >= 5 {
             "DEAD"
         } else {
-            match timeout(Duration::from_secs(70), notify(db, &job)).await {
-                Ok(Ok(true)) => "SENT",
-                Ok(Ok(false)) => "SKIPPED",
+            match timeout(Duration::from_secs(70), notify(db, &job, stop)).await {
+                Ok(Ok(Some(true))) => "SENT",
+                Ok(Ok(Some(false))) => "SKIPPED",
+                Ok(Ok(None)) => return db.release_mail(job.id, &owner).await,
                 _ if job.attempts >= 4 => "DEAD",
                 _ => "PENDING",
             }
@@ -393,7 +407,7 @@ async fn tick(db: &MySqlRepo) -> AppResult<()> {
     Ok(())
 }
 
-pub fn spawn_mail_worker(state: AppState) -> tokio::task::JoinHandle<()> {
+pub fn spawn_mail_worker(state: AppState, mut stop: tokio::sync::watch::Receiver<bool>) -> tokio::task::JoinHandle<()> {
     tokio::spawn(async move {
         if !state.config.worker.enabled {
             return;
@@ -401,11 +415,14 @@ pub fn spawn_mail_worker(state: AppState) -> tokio::task::JoinHandle<()> {
         let Some(db) = state.billing else {
             return;
         };
-        loop {
-            if tick(&db).await.is_err() {
+        while !*stop.borrow_and_update() {
+            if tick(&db, &stop).await.is_err() {
                 tracing::warn!("mail delivery worker tick failed");
             }
-            tokio::time::sleep(Duration::from_secs(15)).await;
+            tokio::select! {
+                _ = stop.changed() => break,
+                _ = tokio::time::sleep(Duration::from_secs(15)) => {}
+            }
         }
     })
 }

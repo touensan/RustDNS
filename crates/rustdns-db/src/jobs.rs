@@ -337,10 +337,11 @@ impl MySqlRepo {
         check(a, "monitor:job:changeStatus")?;
         self.execute_job(id, Some(a)).await
     }
-    pub async fn jobs_tick(&self) -> AppResult<()> {
+    pub async fn jobs_tick(&self, stopping: impl Fn() -> bool) -> AppResult<()> {
         let rows=sqlx::query("SELECT job_id,cron_expression,UTC_TIMESTAMP() AS tick FROM rustdns_job WHERE status='0'").fetch_all(&self.pool).await.map_err(db)?;
         let mut failure = None;
         for row in rows {
+            if stopping() { break; }
             let time: NaiveDateTime = row.try_get("tick").map_err(db)?;
             if cron(
                 row.try_get("cron_expression").map_err(db)?,

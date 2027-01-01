@@ -283,19 +283,30 @@ async fn poll(db: &MySqlRepo, id: i64, user: i64, tenant: i64) -> AppResult<()> 
 
 /// Conditional updates on next_query_at coordinate instances. No transaction
 /// remains open during calls to a verification provider.
-pub fn spawn_identity_worker(state: AppState) -> tokio::task::JoinHandle<()> {
+pub fn spawn_identity_worker(state: AppState, mut stop: tokio::sync::watch::Receiver<bool>) -> tokio::task::JoinHandle<()> {
     tokio::spawn(async move {
         let Some(db) = state.billing else {
             return;
         };
-        tokio::time::sleep(Duration::from_secs(15)).await;
-        loop {
+        let mut delay = 15;
+        while !*stop.borrow_and_update() {
+            tokio::select! {
+                biased;
+                _ = stop.changed() => break,
+                _ = tokio::time::sleep(Duration::from_secs(delay)) => {}
+            }
+            delay = 5;
             match db.identity_due().await {
                 Ok(items) => {
                     let mut batch = tokio::task::JoinSet::new();
                     for (id, user, tenant) in items {
+                        if *stop.borrow() { break; }
                         let db = db.clone();
-                        batch.spawn(async move { poll(&db, id, user, tenant).await });
+                        let stopping = stop.clone();
+                        batch.spawn(async move {
+                            if *stopping.borrow() { return Ok(()); }
+                            poll(&db, id, user, tenant).await
+                        });
                     }
                     while let Some(done) = batch.join_next().await {
                         if !matches!(done, Ok(Ok(()))) {
@@ -305,7 +316,6 @@ pub fn spawn_identity_worker(state: AppState) -> tokio::task::JoinHandle<()> {
                 }
                 Err(_) => tracing::warn!("identity polling unavailable"),
             }
-            tokio::time::sleep(Duration::from_secs(5)).await;
         }
     })
 }

@@ -48,7 +48,7 @@ def read_manifest(path):
     # Pin this release's full contract, including JSON types and unknown fields.
     expected = json.loads(CONTRACT)
     if json.dumps(obj, sort_keys=True) != json.dumps(expected, sort_keys=True):
-        raise ValueError("invalid RustDNS 0.1.21 RustSite manifest")
+        raise ValueError("invalid RustDNS 0.1.22 RustSite manifest")
     return raw
 
 
@@ -73,9 +73,29 @@ def assets(root, prefix="public"):
             raise ValueError("non-regular public asset")
 
 
+def retain_scripts(previous, current, directory):
+    # The released HTML has no missing-chunk handler. Keep its exact scripts
+    # until that version falls outside the supported upgrade window.
+    digest = "ebb69d2d4000f9a8e6ff9e49c4cd692968245b94266835364947cfefca8842f7"
+    if previous.is_symlink() or hashlib.sha256(previous.read_bytes()).hexdigest() != digest:
+        raise ValueError("unexpected RustDNS 0.1.21 archive")
+    with zipfile.ZipFile(previous) as old:
+        for name in old.namelist():
+            if not re.fullmatch(r"public/static/js/[a-zA-Z0-9._~-]+\.[0-9a-f]{8}\.js", name):
+                continue
+            raw = old.read(name)
+            if name in current:
+                if local_background(current[name].read_bytes()) != raw:
+                    raise ValueError("conflicting script content: " + name)
+                continue
+            target = directory / Path(name).name
+            target.write_bytes(raw)
+            current[name] = target
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    for key in ("manifest", "binary", "public-dir", "license", "notices", "output"):
+    for key in ("previous", "manifest", "binary", "public-dir", "license", "notices", "output"):
         parser.add_argument("--" + key, required=True, type=Path)
     args = parser.parse_args()
     files = {"rustdns": args.binary, "LICENSE": args.license, "THIRD_PARTY_NOTICES.md": args.notices}
@@ -98,6 +118,9 @@ def main():
         if len(files) + 2 > 5000:
             parser.error("more than 5000 ZIP entries")
     with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
+        retain_scripts(args.previous, files, Path(tmp))
+        if len(files) + 2 > 5000:
+            parser.error("more than 5000 ZIP entries")
         staged = Path(tmp) / "release.zip"
         with zipfile.ZipFile(staged, "w", zipfile.ZIP_DEFLATED) as archive:
             archive.writestr("rustsite.json", manifest)
@@ -133,13 +156,14 @@ def main():
 CONTRACT = """
 {
   "entry": "rustdns",
-  "version": "0.1.21",
+  "version": "0.1.22",
   "health": "/ready",
   "app": {
     "schema": 1,
     "id": "rustdns",
     "name": "RustDNS",
-    "minManager": "3.0.0",
+    "minManager": "3.3.0",
+    "update": {"mode": "smooth", "from": "0.1.21", "drainSeconds": 60},
     "access": "website",
     "originEnv": "RUSTDNS_ORIGIN",
     "mysql": {

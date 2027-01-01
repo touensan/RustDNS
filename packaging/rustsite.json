@@ -1,12 +1,13 @@
 {
   "entry": "rustdns",
-  "version": "0.1.21",
+  "version": "0.1.22",
   "health": "/ready",
   "app": {
     "schema": 1,
     "id": "rustdns",
     "name": "RustDNS",
-    "minManager": "3.0.0",
+    "minManager": "3.3.0",
+    "update": {"mode": "smooth", "from": "0.1.21", "drainSeconds": 60},
     "access": "website",
     "originEnv": "RUSTDNS_ORIGIN",
     "mysql": {

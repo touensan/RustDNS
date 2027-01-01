@@ -36,13 +36,13 @@ impl WorkerSupervisor {
     ) -> JoinHandle<()> {
         tokio::spawn(async move {
             let worker = DnsSyncWorker::new(repo.clone(), dns, source.clone(),
-                cfg.sync_batch_size, cfg.sync_lease_secs);
+                1, cfg.sync_lease_secs);
             let repo = repo.as_ref();
             let source = source.as_ref();
             let ttl = cfg.sync_lease_secs;
             tokio::join!(
                 run_leased_periodic_job(repo, "dnsr1:sync:drain", cfg.sync_poll_secs, ttl,
-                    stop.clone(), || worker.drain_once()),
+                    stop.clone(), || worker.drain_until_stopped(cfg.sync_batch_size, &stop)),
                 run_leased_periodic_job(repo, "dnsr1:sync:reaper", 60, ttl,
                     stop.clone(), || run_stale_reaper_tick(repo)),
                 async {

@@ -964,3 +964,11 @@ async fn invalid_domain_never_touches_upstream() {
         }
     }
 }
+
+#[tokio::test]
+async fn stopped_supervisor_does_not_claim_dns_work() {
+    let (repo, worker) = fixture(SYNC_OP_UPDATE);
+    let (_signal, stop) = tokio::sync::watch::channel(true);
+    assert_eq!(worker.drain_until_stopped(10, &stop).await.unwrap(), 0);
+    assert_eq!(repo.0.lock().unwrap().claims, 0);
+}

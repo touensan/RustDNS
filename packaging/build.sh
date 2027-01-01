@@ -23,6 +23,13 @@ xargs -0 cp --parents -t "$scratch/src" -- < "$scratch/files.lst"
     | python3 -B packaging/audit_release.py --source-only --report "$scratch/staged-source.json"
 )
 cp -R "$scratch/src/frontend" "$scratch/ui"
+previous="$scratch/previous.zip"
+if [ -n "${RUSTDNS_PREVIOUS_ZIP:-}" ]; then
+  cp -- "$RUSTDNS_PREVIOUS_ZIP" "$previous"
+else
+  curl -fsSL --proto '=https' --proto-redir '=https' \
+    https://github.com/touensan/RustDNS/releases/download/v0.1.21/rustdns-linux-x86_64.zip -o "$previous"
+fi
 export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$scratch/target}"
 export CARGO_INCREMENTAL=0 CARGO_PROFILE_TEST_DEBUG=0
 (
@@ -40,7 +47,7 @@ export CARGO_INCREMENTAL=0 CARGO_PROFILE_TEST_DEBUG=0
   mkdir ../result
   python3 -B packaging/audit_release.py --public-dir ../ui/dist --npm-lock ../ui/package-lock.json \
     --report ../result/audit.json --notices ../NOTICES.md
-  python3 -B packaging/package_zip.py --manifest packaging/rustsite.json \
+  python3 -B packaging/package_zip.py --previous "$previous" --manifest packaging/rustsite.json \
     --binary "$CARGO_TARGET_DIR/release/rustdns" --public-dir ../ui/dist --license LICENSE \
     --notices ../NOTICES.md --output ../result/rustdns-linux-x86_64.zip
   cd ../result

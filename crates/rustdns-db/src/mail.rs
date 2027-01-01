@@ -329,6 +329,14 @@ impl MySqlRepo {
             .bind(j.tenant_id).bind(j.user_id).fetch_optional(&self.pool).await.map_err(db)
     }
 
+    // A planned handoff between recipients must not consume a retry.
+    pub async fn release_mail(&self, id: i64, owner: &[u8; 16]) -> AppResult<()> {
+        sqlx::query("UPDATE rustdns_mail_outbox SET status='PENDING',owner=NULL,attempts=attempts-1,due_at=UTC_TIMESTAMP(6)
+            WHERE id=? AND status='RUNNING' AND owner=? AND attempts>0 AND due_at>UTC_TIMESTAMP(6)")
+            .bind(id).bind(owner.as_slice()).execute(&self.pool).await.map_err(db)?;
+        Ok(())
+    }
+
     pub async fn finish_mail(&self, j: &Job, owner: &[u8; 16], status: &str) -> AppResult<()> {
         let mut tx = self.pool.begin().await.map_err(db)?;
         let changed=sqlx::query("UPDATE rustdns_mail_outbox SET status=?,owner=NULL,sent_at=IF(?='SENT',UTC_TIMESTAMP(6),NULL),

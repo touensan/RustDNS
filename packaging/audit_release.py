@@ -22,7 +22,7 @@ def allowed(name):
             r'crates/rustdns-adapters/plugins/(?:LICENSE|ACME_LICENSE|(?:Dns|Cert|Deploy)(?:Interface|Helper)\.php|'
             r'bridge\.php|(?:dns|deploy|client|acme|cert)/[A-Za-z0-9_]+\.php)', name):
         return True
-    if name in {'.github/workflows/candidate.yml', 'packaging/build.sh', '.gitignore', 'LICENSE', 'README.md', 'Cargo.toml', 'Cargo.lock'}:
+    if name in {'tools/smooth_acceptance.py', '.github/workflows/candidate.yml', 'packaging/build.sh', '.gitignore', 'LICENSE', 'README.md', 'Cargo.toml', 'Cargo.lock'}:
         return True
     if re.fullmatch(r'frontend/(?:package(?:-lock)?\.json|(?:babel|vue)\.config\.js|'
                     r'(?:src|public)/(?:[\w.-]+/)*[\w.-]+\.(?:js|vue|json|html|css|scss|svg|png|txt|md|yml))', name):

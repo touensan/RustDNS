@@ -2,6 +2,15 @@
 <html lang="zh-CN">
   <head>
     <script>
+      var updatePromptShown = false
+      window.addEventListener('error', function (event) {
+        var tag = event.target
+        if (!tag || updatePromptShown) return
+        var url = tag.tagName === 'SCRIPT' ? tag.src : tag.tagName === 'LINK' && tag.rel === 'stylesheet' ? tag.href : ''
+        if (!url || url.indexOf(location.origin + '/static/') !== 0 || !/\.[a-f0-9]{8,}\.(js|css)($|\?)/i.test(url)) return
+        updatePromptShown = true
+        if (window.confirm('页面资源加载失败，网站可能已更新。刷新会丢失未保存的内容，是否刷新？')) location.reload()
+      }, true)
       try {
         if (localStorage.getItem('rustdns.mode') === 'night') document.documentElement.dataset.consoleMode = 'night'
       } catch (_) {}

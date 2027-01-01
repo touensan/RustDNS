@@ -94,7 +94,7 @@ async fn clean(State(s): Shared, RequireAuth(a): RequireAuth) -> Api {
     ok()
 }
 
-pub fn spawn_jobs_worker(state: AppState) -> tokio::task::JoinHandle<()> {
+pub fn spawn_jobs_worker(state: AppState, mut stop: tokio::sync::watch::Receiver<bool>) -> tokio::task::JoinHandle<()> {
     tokio::spawn(async move {
         if !state.config.worker.enabled {
             return;
@@ -104,9 +104,13 @@ pub fn spawn_jobs_worker(state: AppState) -> tokio::task::JoinHandle<()> {
         };
         let mut interval = tokio::time::interval(std::time::Duration::from_secs(1));
         interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
-        loop {
-            interval.tick().await;
-            if db.jobs_tick().await.is_err() {
+        while !*stop.borrow_and_update() {
+            tokio::select! {
+                biased;
+                _ = stop.changed() => break,
+                _ = interval.tick() => {}
+            }
+            if db.jobs_tick(|| *stop.borrow()).await.is_err() {
                 tracing::warn!("housekeeping scheduler tick failed");
             }
         }

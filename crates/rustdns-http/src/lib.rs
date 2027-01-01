@@ -77,4 +77,4 @@ pub fn build_router(state: AppState) -> Router {
         .with_state(state)
 }
 
-pub use routes::{identity::spawn_identity_worker,mail::spawn_mail_worker,jobs::spawn_jobs_worker};
+pub use routes::{identity::spawn_identity_worker,mail::{drain_recovery_mail, spawn_mail_worker},jobs::spawn_jobs_worker};

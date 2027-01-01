@@ -15,8 +15,15 @@ use tokio::{net::TcpListener, sync::watch};
 use tracing::info;
 use tracing_subscriber::EnvFilter;
 
-#[tokio::main]
-async fn main() -> Result<()> {
+fn main() -> Result<()> {
+    let runtime = tokio::runtime::Builder::new_multi_thread().enable_all().build()?;
+    let result = runtime.block_on(run());
+    // Blocking export tasks must not extend systemd's 30-second stop window.
+    runtime.shutdown_timeout(std::time::Duration::from_secs(1));
+    result
+}
+
+async fn run() -> Result<()> {
     tracing_subscriber::fmt()
         .json()
         .with_env_filter(
@@ -75,7 +82,7 @@ async fn main() -> Result<()> {
             cfg_source,
             aggregate_dns.clone(),
             config.worker.clone(),
-            receiver,
+            receiver.clone(),
         )
     });
     let state = AppState {
@@ -95,27 +102,41 @@ async fn main() -> Result<()> {
         risk_provider: Arc::new(NoopRiskInspectionProvider),
         cdn_provider: Arc::new(NoopCdnSaasProvider),
     };
-    let _identity_worker = rustdns_http::spawn_identity_worker(state.clone());
-
-    let _mail = state.config.worker.enabled.then(||rustdns_http::spawn_mail_worker(state.clone()));
-    let _jobs = state.config.worker.enabled.then(||rustdns_http::spawn_jobs_worker(state.clone()));
-    rustdns_http::resources::start(state.config.data_dir.clone());
+    let identity = rustdns_http::spawn_identity_worker(state.clone(), receiver.clone());
+    let mail = state.config.worker.enabled.then(|| rustdns_http::spawn_mail_worker(state.clone(), receiver.clone()));
+    let jobs = state.config.worker.enabled.then(|| rustdns_http::spawn_jobs_worker(state.clone(), receiver.clone()));
+    rustdns_http::resources::start(state.config.data_dir.clone(), receiver.clone());
     let router = build_router(state);
 
     info!(address = %listener.local_addr()?, "RustDNS listening");
-    let result = axum::serve(
-        listener,
-        router.into_make_service_with_connect_info::<SocketAddr>(),
-    )
-    .with_graceful_shutdown(async move {
-        shutdown_signal().await;
-        let _ = stop.send(true);
-    })
-    .await;
-    if let Some(worker) = worker {
-        worker.await?;
+    let mut stopping = receiver;
+    let drain = async move {
+        let signal = stop.clone();
+        let result = axum::serve(
+            listener,
+            router.into_make_service_with_connect_info::<SocketAddr>(),
+        )
+        .with_graceful_shutdown(async move {
+            shutdown_signal().await;
+            signal.send_replace(true);
+        })
+        .await;
+        stop.send_replace(true);
+        rustdns_http::drain_recovery_mail().await;
+        for handle in [worker, Some(identity), mail, jobs].into_iter().flatten() {
+            if handle.await.is_err() {
+                tracing::error!("background worker failed during drain");
+            }
+        }
+        Ok(result?)
+    };
+    tokio::select! {
+        result = drain => result,
+        _ = async {
+            let _ = stopping.changed().await;
+            tokio::time::sleep(std::time::Duration::from_secs(28)).await;
+        } => Err(anyhow!("shutdown deadline exceeded; unfinished leases will expire")),
     }
-    Ok(result?)
 }
 
 async fn shutdown_signal() {
