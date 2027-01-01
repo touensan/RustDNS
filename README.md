@@ -5,8 +5,10 @@
 <p align="center">用 Rust 和 MySQL 编写的开源二级域名分发与 DNS 管理系统，可以在宝塔面板里安装。</p>
 
 <p align="center">
-  <strong><a href="docs/baota.md">宝塔安装图文教程</a></strong> ·
+  <strong><a href="#用宝塔安装">宝塔安装图文教程</a></strong> ·
   <strong><a href="https://github.com/touensan/RustDNS/releases/latest/download/rustdns-linux-x86_64.zip">下载安装包</a></strong> ·
+  <strong><a href="https://www.rainyun.com/awa_?s=rustdns">雨云服务器优惠</a></strong><br>
+  <a href="docs/baota.md#遇到问题">常见问题</a> ·
   <a href="#源码构建">源码构建</a> ·
   <a href="LICENSE">MIT 许可</a>
 </p>
@@ -24,16 +26,89 @@
 - **证书与接口**　管理员可申请免费 SSL 证书。提供开放 API，用户可以用程序管理解析。
 - **换成自己的品牌**　默认使用白云 RustDNS 动态 Logo，可在「站点配置」改成自己的站名和图标。界面支持手机和夜间模式。
 
-![管理后台和开站步骤](docs/images/site-admin.png)
-
 ## 用宝塔安装
 
-1. 在宝塔 13.x 启动 Nginx 和 MySQL，把一个空闲域名解析到服务器。
-2. 在「软件商店 → 第三方应用 → 导入插件」上传 [Rust 站点管理器](https://github.com/touensan/baiyun-bt-rustsite/releases/latest/download/rustsite.zip)。
-3. 打开管理器，点「快捷安装」，选择 [rustdns-linux-x86_64.zip](https://github.com/touensan/RustDNS/releases/latest/download/rustdns-linux-x86_64.zip)。
-4. 填域名、管理员账号和密码，安装完成后点「打开运营后台」。
+**会用宝塔面板安装 WordPress，就能装好 RustDNS。** 全程在浏览器里点，不用编译，也不用手动建站、建库。
 
-两个 ZIP 都不用解压。系统需要 Debian 12、Ubuntu 22.04 或更新版本，x86_64。**[看每一步的截图](docs/baota.md)**
+### 第一步　准备服务器和域名
+
+**如果还没买服务器，或者手上的服务器不合适，我们极力推荐[雨云](https://www.rainyun.com/awa_?s=rustdns)。** 买云服务器时就能勾选预装宝塔，开机后从雨云控制台点「管理面板」直接进宝塔，不用自己敲命令装面板。
+
+[![在雨云开通服务器，RustDNS 专属邀请码 awa](docs/images/rainyun-offer.png)](https://www.rainyun.com/awa_?s=rustdns)
+
+[前往雨云注册](https://www.rainyun.com/awa_?s=rustdns)（推广链接），邀请码 **`awa`**。注册未满 3 个月并绑定微信的用户可按[活动规则](https://www.rainyun.com/docs/platform/reward/agent)领取首月五折券，适用产品和实际折扣以结算页为准。通过推广链接注册，我们可能获得返佣。
+
+在雨云选 **云服务器 RCS**，按下面选就行：
+
+- **系统**　Debian 12 或 Ubuntu 22.04，x86_64，预装软件勾选 **宝塔面板**。
+- **配置**　第一次搭建从 2 核、4 GB 内存、60 GB 硬盘起步。
+- **网络**　选[独立公网 IPv4](https://www.rainyun.com/docs/products/rcs/manual/ip)，后面绑定域名和申请证书要用。共享 NAT 用不了 80 和 443 端口。
+
+[雨云开机与面板图解](https://www.rainyun.com/docs/products/rcs/buy/start)
+
+**已有服务器**的，确认是 x86_64，系统为 Debian 12、Ubuntu 22.04 或更新版本，装好宝塔 Linux 面板 13.x。CentOS 7、Debian 11、Ubuntu 20.04 太旧，无法运行。
+
+再准备一个还没建站的域名，例如 `dns.example.com`。到域名解析页添加 A 记录，指向服务器公网 IPv4，并放行 **80、443** 端口。
+
+### 第二步　检查 Nginx 和 MySQL
+
+打开宝塔「软件商店 → 已安装」，确认两项都在运行。MySQL 推荐 8.4，也支持 8.0 和 5.7.43 以上的 5.7。先别点「添加站点」或「添加数据库」，后面会自动创建。
+
+![在软件商店查看 Nginx 和 MySQL 是否在运行](docs/images/bt-env.png)
+
+### 第三步　安装 Rust 站点管理器
+
+下载 **[rustsite.zip](https://github.com/touensan/baiyun-bt-rustsite/releases/latest/download/rustsite.zip)**，不要解压。在「软件商店 → 第三方应用」点 **导入插件** 上传，装好后点 **设置**。管理器只装一次，已有 3.x 版本就跳过。
+
+![在第三方应用导入 rustsite.zip，再点设置](docs/images/bt-import.png)
+
+### 第四步　导入 RustDNS 安装包
+
+下载 **[rustdns-linux-x86_64.zip](https://github.com/touensan/RustDNS/releases/latest/download/rustdns-linux-x86_64.zip)**，同样不要解压。在管理器里点 **快捷安装**。
+
+![点击管理器上方的快捷安装](docs/images/manager-home.png)
+
+点 **选择 ZIP 文件**，选中刚下载的 `rustdns-linux-x86_64.zip`。
+
+![选择 RustDNS 安装包](docs/images/manager-zip.png)
+
+### 第五步　填写域名和管理员
+
+按图上的编号填写。数据库保持「自动创建」，密码至少 12 个字符，先存好再点安装。
+
+![按编号填写 RustDNS 安装表单](docs/images/manager-form.png)
+
+看到「RustDNS 安装完成」，点 **打开运营后台**。
+
+![安装完成，点击打开运营后台](docs/images/manager-done.png)
+
+### 第六步　登录后台
+
+后台地址是 `https://你的域名/login`，用刚才填的管理员账号和密码登录。
+
+![RustDNS 登录页](docs/images/site-login.png)
+
+进入后照着「开站步骤」做完 1 到 4，就可以开放给用户了。
+
+![登录后的仪表盘和开站步骤](docs/images/site-admin.png)
+
+站名和 Logo 在「站点配置 → 网站信息」里更换。
+
+![在站点配置修改站名和 Logo](docs/images/site-settings.png)
+
+### 第七步　连接 DNS 平台
+
+连接阿里云、腾讯云、Cloudflare 等平台，需要服务器上有 PHP 命令行 8.1 以上。打开宝塔左侧「终端」执行：
+
+```sh
+apt update && apt install -y php-cli php-curl php-mbstring php-intl php-zip php-xml
+```
+
+回到 Rust 站点管理器，把 RustDNS **重启** 一次。然后在后台「DNS 管理 → DNS 供应商」点 **添加供应商**，填入平台的接口密钥，再到「域名列表」导入主域名。
+
+![DNS 供应商页面](docs/images/site-dns.png)
+
+**装的时候遇到问题？** [查看常见问题、更新和备份方法](docs/baota.md#遇到问题)
 
 ## 运行参数
 

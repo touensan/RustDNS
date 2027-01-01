@@ -13,6 +13,22 @@
 
 ## 1. 准备服务器和域名
 
+**如果还没买服务器，或者手上的服务器不合适，我们极力推荐[雨云](https://www.rainyun.com/awa_?s=rustdns)。** 买云服务器时就能勾选预装宝塔，开机后从雨云控制台点「管理面板」直接进宝塔，不用自己敲命令装面板。
+
+[![在雨云开通服务器，RustDNS 专属邀请码 awa](images/rainyun-offer.png)](https://www.rainyun.com/awa_?s=rustdns)
+
+[前往雨云注册](https://www.rainyun.com/awa_?s=rustdns)（推广链接），邀请码 **`awa`**。注册未满 3 个月并绑定微信的用户可按[活动规则](https://www.rainyun.com/docs/platform/reward/agent)领取首月五折券，适用产品和实际折扣以结算页为准。通过推广链接注册，我们可能获得返佣。
+
+在雨云选 **云服务器 RCS**，按下面选就行：
+
+- **系统**　Debian 12 或 Ubuntu 22.04，x86_64，预装软件勾选 **宝塔面板**。
+- **配置**　第一次搭建从 2 核、4 GB 内存、60 GB 硬盘起步。
+- **网络**　选[独立公网 IPv4](https://www.rainyun.com/docs/products/rcs/manual/ip)，后面绑定域名和申请证书要用。共享 NAT 用不了 80 和 443 端口。
+
+[雨云开机与面板图解](https://www.rainyun.com/docs/products/rcs/buy/start)
+
+已有服务器的，对照下面检查。
+
 **服务器**
 
 - Linux x86_64（AMD64），不支持 ARM 和 Windows 服务器。
