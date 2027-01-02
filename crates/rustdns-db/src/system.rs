@@ -496,6 +496,7 @@ impl MySqlRepo {
         if let Some(id) = query.dept_id {
             s.number("u.`dept_id`=?", id);
         }
+        s.days("u.`create_time`>=?", "u.`create_time`<?", query.begin_time.as_deref(), query.end_time.as_deref())?;
         let (users, total) = s
             .page::<UserRecord>(
                 &self.pool,
@@ -845,6 +846,7 @@ impl SystemRepo for MySqlRepo {
         s.text("`role_name` LIKE CONCAT('%',?,'%')", query.role_name.as_deref());
         s.text("`role_key` LIKE CONCAT('%',?,'%')", query.role_key.as_deref());
         s.text("`status`=?", query.status.as_deref());
+        s.days("`create_time`>=?", "`create_time`<?", query.begin_time.as_deref(), query.end_time.as_deref())?;
         s.page(&self.pool, page, "`role_sort`,`role_id`", &[("roleSort","`role_sort`"),("roleId","`role_id`"),("createTime","`create_time`")]).await
     }
 
@@ -1036,6 +1038,7 @@ impl SystemRepo for MySqlRepo {
         s.text("`dict_name` LIKE CONCAT('%',?,'%')", query.dict_name.as_deref());
         s.text("`dict_type` LIKE CONCAT('%',?,'%')", query.dict_type.as_deref());
         s.text("`status`=?", query.status.as_deref());
+        s.days("`create_time`>=?", "`create_time`<?", query.begin_time.as_deref(), query.end_time.as_deref())?;
         s.page(&self.pool, page, "`dict_id`", &[("createTime","`create_time`"),("dictId","`dict_id`")]).await
     }
 
@@ -1139,6 +1142,7 @@ impl SystemRepo for MySqlRepo {
         s.text("`config_name` LIKE CONCAT('%',?,'%')", query.config_name.as_deref());
         s.text("`config_key` LIKE CONCAT('%',?,'%')", query.config_key.as_deref());
         s.text("`config_type`=?", query.config_type.as_deref());
+        s.days("`create_time`>=?", "`create_time`<?", query.begin_time.as_deref(), query.end_time.as_deref())?;
         s.page(&self.pool, page, "`config_id`", &[("createTime","`create_time`"),("configId","`config_id`")]).await
     }
 
@@ -1218,7 +1222,7 @@ impl SystemRepo for MySqlRepo {
     async fn get_popup_notice(&self, user_id: i64, register_only: bool) -> AppResult<Option<NoticeRecord>> {
         let mut s = notices(user_id);
         s.and(if register_only { "n.`register_popup_flag`=1" } else { "n.`popup_flag`=1" });
-        s.and("(nr.`notice_id` IS NULL OR (n.`popup_daily_flag`=1 AND nr.`read_time`<UTC_DATE()))");
+        s.and("(nr.`notice_id` IS NULL OR (n.`popup_daily_flag`=1 AND DATE(nr.`read_time` + INTERVAL 8 HOUR)<DATE(UTC_TIMESTAMP() + INTERVAL 8 HOUR)))");
         let mut rows = s.all(&self.pool, "n.`top_flag` DESC,n.`notice_id` DESC LIMIT 1").await?;
         Ok(rows.pop())
     }
@@ -1245,6 +1249,7 @@ impl SystemRepo for MySqlRepo {
         if let Some(value) = query.status {
             s.number("`status`=?", value.into());
         }
+        s.days("`oper_time`>=?", "`oper_time`<?", query.begin_time.as_deref(), query.end_time.as_deref())?;
         s.page(&self.pool, page, "`oper_id` DESC", &[("operTime","`oper_time`"),("costTime","`cost_time`")]).await
     }
 
@@ -1273,6 +1278,7 @@ impl SystemRepo for MySqlRepo {
         s.text("`ipaddr` LIKE CONCAT('%',?,'%')", query.ipaddr.as_deref());
         s.text("`user_name` LIKE CONCAT('%',?,'%')", query.user_name.as_deref());
         s.text("`status`=?", query.status.as_deref());
+        s.days("`login_time`>=?", "`login_time`<?", query.begin_time.as_deref(), query.end_time.as_deref())?;
         s.page(&self.pool, page, "`info_id` DESC", &[("loginTime","`login_time`"),("userName","`user_name`")]).await
     }
 

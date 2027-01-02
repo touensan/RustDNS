@@ -392,7 +392,7 @@ import { listUserSelect } from '@/api/dnsr1/userTenant'
 import { getAdminPauseEvidence } from '@/api/dnsr1/risk'
 import { optionLabel, optionType, recordStatusOptions, yesNoOptions } from '../components/options'
 import { sanitizeLegacyText } from '@/utils/dnsr1Format'
-import { parseTime } from '@/utils/ruoyi'
+import { fromServerTime, parseTime, toServerTime } from '@/utils/ruoyi'
 import { exportRowsToExcel, loadPagedRows } from '@/utils/dnsr1Excel'
 import PauseEvidencePanel from '@/components/PauseEvidencePanel'
 
@@ -824,15 +824,11 @@ export default {
     applyValidityCycle() {
       const option = this.validityOptions.find(item => item.value === this.form.validityCycle) || this.validityOptions[0]
       if (!option) return
-      const date = new Date()
-      date.setDate(date.getDate() + option.days)
-      const pad = number => String(number).padStart(2, '0')
-      this.form.expireTime = date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate()) + ' ' +
-        pad(date.getHours()) + ':' + pad(date.getMinutes()) + ':' + pad(date.getSeconds())
+      this.form.expireTime = toServerTime(Date.now() + option.days * 86400000)
     },
     detectValidityCycle(expireTime) {
       if (!expireTime) return undefined
-      const expire = new Date(String(expireTime).replace(/-/g, '/')).getTime()
+      const expire = fromServerTime(expireTime).getTime()
       if (!Number.isFinite(expire)) return undefined
       const days = Math.round((expire - Date.now()) / 86400000)
       const option = this.validityOptions.reduce((best, item) => {

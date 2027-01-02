@@ -3,6 +3,15 @@
  * Copyright (c) 2019 ruoyi
  */
 
+// 接口里的时间文本是北京时间，不带时区
+export function toServerTime(date) {
+  return new Date(Number(date) + 28800000).toISOString().slice(0, 19).replace('T', ' ')
+}
+
+export function fromServerTime(text) {
+  return new Date(String(text).replace(' ', 'T') + '+08:00')
+}
+
 // 日期格式化
 export function parseTime(time, pattern) {
   if (arguments.length === 0 || !time) {

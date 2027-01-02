@@ -20,8 +20,8 @@
         <dl>
           <div><dt>权限</dt><dd>{{ scopeText(item) }}</dd></div>
           <div><dt>域名</dt><dd>{{ domainText(item) }}</dd></div>
-          <div><dt>有效期</dt><dd>{{ item.expiresAt ? localTime(item.expiresAt) : '永久' }}</dd></div>
-          <div><dt>最近使用</dt><dd>{{ item.lastUsedAt ? localTime(item.lastUsedAt) : '还没用过' }}</dd></div>
+          <div><dt>有效期</dt><dd>{{ item.expiresAt ? item.expiresAt.slice(0, 16) : '永久' }}</dd></div>
+          <div><dt>最近使用</dt><dd>{{ item.lastUsedAt ? item.lastUsedAt.slice(0, 16) : '还没用过' }}</dd></div>
         </dl>
         <div v-if="!item.revokedAt" class="key-buttons">
           <el-button v-if="item.active" size="small" @click="openForm(item)">修改</el-button>
@@ -59,7 +59,7 @@
           <el-radio-group v-model="form.period" class="period-list">
             <el-radio v-for="p in periods" :key="p.value" :label="p.value">{{ p.label }}</el-radio>
           </el-radio-group>
-          <el-date-picker v-if="form.period === 'date'" v-model="form.expires" type="date" placeholder="选择日期，当天结束时失效" :picker-options="futureDays" class="key-date" />
+          <el-date-picker v-if="form.period === 'date'" v-model="form.expires" type="date" value-format="yyyy-MM-dd" placeholder="选择日期，当天结束时失效" :picker-options="futureDays" class="key-date" />
         </el-form-item>
       </el-form>
       <div slot="footer">
@@ -92,8 +92,6 @@ const SCOPES = [
   { value: 'renew', label: '续费', hint: '会扣积分' },
   { value: 'delete', label: '删除解析', hint: '删除后不能恢复' }
 ]
-// The server keeps key times in UTC, without an offset in the text.
-const fromServer = text => new Date(text.replace(' ', 'T') + 'Z')
 const blank = () => ({ id: null, name: '', scopes: ['dnsRead'], limited: false, domainIds: [], recordIds: null, period: 'forever', expires: null })
 
 export default {
@@ -140,7 +138,6 @@ export default {
         this.failed = false
       }).catch(() => { this.failed = true }).finally(() => { this.loading = false })
     },
-    localTime(text) { return this.parseTime(fromServer(text), '{y}-{m}-{d} {h}:{i}') },
     scopeText(item) { return SCOPES.filter(s => item.scopes.includes(s.value)).map(s => s.label).join('、') || '无' },
     domainText(item) {
       const names = (item.domainIds || []).map(id => this.domainNames[id] || '域名 #' + id)
@@ -151,7 +148,7 @@ export default {
       this.form = item ? {
         id: item.id, name: item.name, scopes: item.scopes.slice(), limited: !item.allDomains,
         domainIds: (item.domainIds || []).slice(), recordIds: item.allRecords ? null : item.recordIds,
-        period: item.expiresAt ? 'date' : 'forever', expires: item.expiresAt ? fromServer(item.expiresAt) : null,
+        period: item.expiresAt ? 'date' : 'forever', expires: item.expiresAt && item.expiresAt.slice(0, 10),
         savedExpiry: item.expiresAt
       } : blank()
       this.formOpen = true
@@ -162,10 +159,7 @@ export default {
       if (period === 'forever') return null
       if (period !== 'date') return new Date(Date.now() + Number(period) * DAY).toISOString()
       // Keep the exact time unless another day was picked.
-      if (savedExpiry && expires.getTime() === fromServer(savedExpiry).getTime()) return expires.toISOString()
-      const end = new Date(expires)
-      end.setHours(23, 59, 59, 0)
-      return end.toISOString()
+      return savedExpiry && savedExpiry.slice(0, 10) === expires ? savedExpiry : expires + ' 23:59:59'
     },
     save() {
       this.$refs.form.validate(valid => {

@@ -1,8 +1,11 @@
 //! Only bounded local cleanup is schedulable. DNS expiry stays behind the
 //! existing dnsr1:expiry lease and integration policy in rustdns-worker.
 use crate::{MySqlRepo, billing::actor, db, rows::DecodeRow, select::Select};
-use chrono::{Datelike, Duration, NaiveDate, NaiveDateTime, Timelike};
-use rustdns_core::{AppError, AppResult, AuthContext, PageQuery, TenantScope};
+use chrono::{Datelike, NaiveDateTime, Timelike};
+use rustdns_core::{
+    AppError, AppResult, AuthContext, PageQuery, TenantScope,
+    serde_dt::{BEIJING, beijing},
+};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use sqlx::{Row, mysql::MySqlRow};
@@ -133,8 +136,7 @@ impl DecodeRow for JobRow {
             "jobGroup":r.try_get::<String,_>("job_group")?,"invokeTarget":r.try_get::<String,_>("invoke_target")?,
             "status":r.try_get::<String,_>("status")?});
         let time = |name: &str| -> Result<Value, sqlx::Error> {
-            let date = r.try_get::<NaiveDateTime, _>(name)? + Duration::hours(8);
-            Ok(json!(date.format("%Y-%m-%d %H:%M:%S").to_string()))
+            Ok(json!(beijing(r.try_get(name)?)))
         };
         if let Ok(id) = r.try_get::<i64, _>("job_log_id") {
             row["jobLogId"] = json!(id);
@@ -187,25 +189,12 @@ impl MySqlRepo {
             Some(&q.invoke_target),
         );
         s.text("status=?", Some(&q.status));
-        for (start, v) in [(true, &q.begin), (false, &q.end)] {
-            if v.is_empty() {
-                continue;
-            }
-            let date = NaiveDate::parse_from_str(v, "%Y-%m-%d").map_err(|_| invalid())?;
-            let date = if start {
-                date
-            } else {
-                date.succ_opt().ok_or_else(invalid)?
-            };
-            let t = date.and_hms_opt(0, 0, 0).ok_or_else(invalid)? - Duration::hours(8);
-            s.and(match (log, start) {
-                (true, true) => "start_time>=?",
-                (true, false) => "start_time<?",
-                (false, true) => "create_time>=?",
-                (false, false) => "create_time<?",
-            });
-            s.bind_text(&t.to_string());
-        }
+        let (from, before) = if log {
+            ("start_time>=?", "start_time<?")
+        } else {
+            ("create_time>=?", "create_time<?")
+        };
+        s.days(from, before, Some(&q.begin), Some(&q.end))?;
         let (rows, total) = if let Some(p) = page {
             s.page::<JobRow>(
                 &self.pool,
@@ -345,7 +334,7 @@ impl MySqlRepo {
             let time: NaiveDateTime = row.try_get("tick").map_err(db)?;
             if cron(
                 row.try_get("cron_expression").map_err(db)?,
-                time + Duration::hours(8),
+                time + BEIJING,
             )? {
                 if let Err(e) = self
                     .execute_job(row.try_get("job_id").map_err(db)?, None)
@@ -377,7 +366,7 @@ impl MySqlRepo {
             && (row.try_get::<&str, _>("status").map_err(db)? != "0"
                 || !cron(
                     row.try_get("cron_expression").map_err(db)?,
-                    start + Duration::hours(8),
+                    start + BEIJING,
                 )?
                 || last.is_some_and(|t| t >= start))
         {
@@ -433,6 +422,7 @@ impl MySqlRepo {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use chrono::NaiveDate;
     #[test]
     fn quartz_numeric_subset_validates_whole_expression() {
         let t = NaiveDate::from_ymd_opt(2026, 1, 1)

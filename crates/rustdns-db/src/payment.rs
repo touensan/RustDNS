@@ -3,7 +3,7 @@
 use crate::{MySqlRepo, db, rows::DecodeRow, select::Select};
 use chrono::NaiveDateTime;
 use rust_decimal::{Decimal, RoundingStrategy::MidpointAwayFromZero};
-use rustdns_core::{AppError, AppResult, AuthContext, PageQuery};
+use rustdns_core::{AppError, AppResult, AuthContext, PageQuery, serde_dt};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -112,8 +112,11 @@ pub struct Order {
     points: Decimal,
     status: i32,
     notify_count: i32,
+    #[serde(serialize_with = "serde_dt::naive")]
     create_time: NaiveDateTime,
+    #[serde(serialize_with = "serde_dt::naive_option")]
     paid_time: Option<NaiveDateTime>,
+    #[serde(serialize_with = "serde_dt::naive_option")]
     last_notify_time: Option<NaiveDateTime>,
 }
 

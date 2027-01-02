@@ -582,6 +582,10 @@ pub struct UserQuery {
     pub phonenumber: Option<String>,
     pub status: Option<String>,
     pub dept_id: Option<i64>,
+    #[serde(rename = "params[beginTime]")]
+    pub begin_time: Option<String>,
+    #[serde(rename = "params[endTime]")]
+    pub end_time: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -590,6 +594,10 @@ pub struct RoleQuery {
     pub role_name: Option<String>,
     pub role_key: Option<String>,
     pub status: Option<String>,
+    #[serde(rename = "params[beginTime]")]
+    pub begin_time: Option<String>,
+    #[serde(rename = "params[endTime]")]
+    pub end_time: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -605,6 +613,10 @@ pub struct DictTypeQuery {
     pub dict_name: Option<String>,
     pub dict_type: Option<String>,
     pub status: Option<String>,
+    #[serde(rename = "params[beginTime]")]
+    pub begin_time: Option<String>,
+    #[serde(rename = "params[endTime]")]
+    pub end_time: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -621,6 +633,10 @@ pub struct ConfigQuery {
     pub config_name: Option<String>,
     pub config_key: Option<String>,
     pub config_type: Option<String>,
+    #[serde(rename = "params[beginTime]")]
+    pub begin_time: Option<String>,
+    #[serde(rename = "params[endTime]")]
+    pub end_time: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -638,6 +654,10 @@ pub struct OperLogQuery {
     pub oper_name: Option<String>,
     pub business_type: Option<i32>,
     pub status: Option<i32>,
+    #[serde(rename = "params[beginTime]")]
+    pub begin_time: Option<String>,
+    #[serde(rename = "params[endTime]")]
+    pub end_time: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -646,6 +666,10 @@ pub struct LoginInfoQuery {
     pub ipaddr: Option<String>,
     pub user_name: Option<String>,
     pub status: Option<String>,
+    #[serde(rename = "params[beginTime]")]
+    pub begin_time: Option<String>,
+    #[serde(rename = "params[endTime]")]
+    pub end_time: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]

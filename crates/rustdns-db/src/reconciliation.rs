@@ -11,7 +11,7 @@ use crate::{
 use chrono::NaiveDateTime;
 use rust_decimal::Decimal;
 use rustdns_core::{
-    AppError, AppResult, AuthContext, PageQuery, dns_models::*, models::DnsRecordItem,
+    AppError, AppResult, AuthContext, PageQuery, dns_models::*, models::DnsRecordItem, serde_dt,
 };
 use rustdns_domain::billing::balance_after;
 use serde::Serialize;
@@ -58,7 +58,9 @@ pub struct Charge {
     reversal_id: Option<i64>,
     reason: Option<String>,
     resolved_by: Option<i64>,
+    #[serde(serialize_with = "serde_dt::naive")]
     create_time: NaiveDateTime,
+    #[serde(serialize_with = "serde_dt::naive")]
     update_time: NaiveDateTime,
     record_no: String,
     biz_type: String,

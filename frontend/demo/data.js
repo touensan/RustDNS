@@ -3,11 +3,10 @@
 const DAY = 86400000
 const HOUR = 3600000
 const NOW = Date.now()
-const stamp = ms => new Date(ms - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 19).replace('T', ' ')
+// 与正式接口一致，时间文本都是北京时间
+const stamp = ms => new Date(ms + 8 * HOUR).toISOString().slice(0, 19).replace('T', ' ')
 const ago = hours => stamp(NOW - hours * HOUR)
 const ahead = days => stamp(NOW + days * DAY)
-// 密钥时间按接口约定用 UTC
-const utc = ms => new Date(ms).toISOString().slice(0, 19).replace('T', ' ')
 
 function seed() {
   const names = [['admin', '演示管理员'], ['demo', '演示用户'], ['linzhou', '林舟'], ['island', '小屿工作室'], ['mochen', '陈墨'], ['north', '北辰网络'], ['zhoun', '周宁'], ['axia', '阿夏'], ['qinghe', '青禾科技'], ['mubai', '木白'], ['river', '江河'], ['cedar', '蓝杉'], ['nanfeng', '南风游戏'],
@@ -77,7 +76,7 @@ function seed() {
     let low = 0, sum = 0
     for (const e of events) low = Math.min(low, sum += e.points)
     const gift = Math.ceil((60 - low) / 50) * 50
-    events.splice(1, 0, event(stamp(new Date(u.createTime.replace(' ', 'T')).getTime() + HOUR), 'ADMIN_ADJUST', gift, '活动赠送'))
+    events.splice(1, 0, event(stamp(Date.parse(u.createTime.replace(' ', 'T') + '+08:00') + HOUR), 'ADMIN_ADJUST', gift, '活动赠送'))
     for (const e of events) {
       const before = u.pointBalance
       u.pointBalance += e.points
@@ -98,7 +97,7 @@ function seed() {
     [2, '解析即将到期', '到期提醒', 'api.example.org 将在 6 天后到期，请及时续费。', 0], [2, '解析已过期', '到期提醒', 'old.example.org 已过期，续费后可以恢复访问。', 0], [1, '有解析同步失败', '系统消息', 'mail.cloud.example 同步到上游失败，请到解析管理重试。', 0], [2, '充值成功', '订单通知', '32 积分已到账。', 1],
     [2, '解析已暂停', '系统消息', 'test.lab.example 已按你的操作暂停。', 1], [1, '新用户注册', '系统消息', '今天新增 3 位用户。', 1], [2, '欢迎使用', '系统消息', '可在“可用域名”选择后缀并创建第一条解析。', 1],
   ].map(([userId, msgTitle, msgType, msgContent, readStatus], i) => ({ id: 30 - i, msgTitle, msgType, msgContent, readStatus, userId, userName: users[userId - 1].userName, createTime: ago(i * 30 + 3) }))
-  const key = (id, userId, name, scopes, domainIds, expires, used, revoked) => ({ id, userId, name, keyPrefix: 'dnsr1_' + (0xa3f19c + id * 7919).toString(16).slice(0, 6), scopes, domainIds, recordIds: null, expiresAt: expires && utc(NOW + expires * DAY), revokedAt: revoked ? utc(NOW - revoked * HOUR) : null, lastUsedAt: used && utc(NOW - used * HOUR) })
+  const key = (id, userId, name, scopes, domainIds, expires, used, revoked) => ({ id, userId, name, keyPrefix: 'dnsr1_' + (0xa3f19c + id * 7919).toString(16).slice(0, 6), scopes, domainIds, recordIds: null, expiresAt: expires && stamp(NOW + expires * DAY), revokedAt: revoked ? stamp(NOW - revoked * HOUR) : null, lastUsedAt: used && stamp(NOW - used * HOUR) })
   const keys = [
     key(4, 2, '家里的动态解析脚本', ['dnsRead', 'resolve'], [8], null, .2), key(3, 2, '网站发布工具', ['dnsRead', 'create', 'resolve', 'renew'], null, 120, 30),
     key(2, 2, '旧服务器', ['dnsRead', 'resolve', 'delete'], null, null, 700, 400), key(1, 1, '运营统计', ['dnsRead'], null, null, 5),

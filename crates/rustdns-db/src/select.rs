@@ -1,5 +1,8 @@
 //! Only static SQL fragments may enter a query. Values are bound separately.
-use rustdns_core::{auth::TenantScope, error::AppResult, response::PageQuery};
+use chrono::{NaiveDate, NaiveTime};
+use rustdns_core::{
+    AppError, auth::TenantScope, error::AppResult, response::PageQuery, serde_dt::BEIJING,
+};
 use sqlx::{MySql, MySqlPool, mysql::MySqlArguments, query::Query};
 use crate::{db, rows::DecodeRow};
 
@@ -43,6 +46,29 @@ impl Select {
             self.and(predicate);
             self.values.push(Value::Text(value.into()));
         }
+    }
+
+    /// Beijing calendar days, both included, bound as a half-open UTC range.
+    /// Some pickers add a time of day, which does not narrow the range.
+    pub fn days(
+        &mut self,
+        from: &'static str,
+        before: &'static str,
+        begin: Option<&str>,
+        end: Option<&str>,
+    ) -> AppResult<()> {
+        for (predicate, raw, extra) in [(from, begin, 0), (before, end, 1)] {
+            let Some(raw) = raw.filter(|v| !v.is_empty()) else { continue };
+            let start = raw
+                .get(..10)
+                .and_then(|day| NaiveDate::parse_from_str(day, "%Y-%m-%d").ok())
+                .and_then(|day| day.checked_add_days(chrono::Days::new(extra)))
+                .ok_or_else(|| AppError::BadRequest("日期格式不正确".into()))?
+                .and_time(NaiveTime::MIN);
+            self.and(predicate);
+            self.bind_text(&(start - BEIJING).to_string());
+        }
+        Ok(())
     }
 
     pub fn tenant(&mut self, scope: TenantScope, predicate: &'static str) {
@@ -158,5 +184,25 @@ impl Select {
         tx.commit().await.map_err(db)?;
         let data = rows.iter().map(T::decode).collect::<Result<_, _>>().map_err(db)?;
         Ok((data, total))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn days_are_beijing_calendar_days() {
+        let mut s = Select::new("*", "FROM t WHERE 1=1");
+        s.days("a>=?", "a<?", Some("2027-01-01"), Some("2027-01-01 23:59:59")).unwrap();
+        s.days("a>=?", "a<?", Some(""), None).unwrap();
+        assert_eq!(s.from, "FROM t WHERE 1=1 AND a>=? AND a<?");
+        let bound: Vec<&str> = s.values.iter()
+            .map(|v| match v { Value::Text(t) => t.as_str(), Value::Number(_) => unreachable!() })
+            .collect();
+        assert_eq!(bound, ["2026-12-31 16:00:00", "2027-01-01 16:00:00"]);
+        for raw in ["2027-1-1", "2027-02-30", "今天到明天"] {
+            assert!(s.days("a>=?", "a<?", Some(raw), None).is_err(), "{raw}");
+        }
     }
 }

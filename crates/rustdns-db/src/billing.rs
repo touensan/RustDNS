@@ -1,7 +1,7 @@
 use crate::{MySqlRepo, db, rows::DecodeRow, select::Select};
 use chrono::{NaiveDateTime, Utc};
 use rust_decimal::Decimal;
-use rustdns_core::{AppError, AppResult, AuthContext, PageQuery};
+use rustdns_core::{AppError, AppResult, AuthContext, PageQuery, serde_dt::beijing};
 use rustdns_domain::billing::{Adjust, Generate, Task, balance_after, parse_points};
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -208,7 +208,7 @@ pub struct LedgerFilter {
 fn stamp(row: &MySqlRow, col: &str) -> Result<Option<String>, sqlx::Error> {
     Ok(row
         .try_get::<Option<NaiveDateTime>, _>(col)?
-        .map(|t| t.format("%Y-%m-%d %H:%M:%S").to_string()))
+        .map(beijing))
 }
 
 fn ledger_order(page: &PageQuery) -> AppResult<Vec<(&'static str, bool)>> {
@@ -376,11 +376,12 @@ impl MySqlRepo {
             "l.related_order_no LIKE CONCAT('%',?,'%')",
             q.related_order_no.as_deref(),
         );
-        s.text("l.create_time>=?", q.begin.as_deref());
-        s.text(
-            "l.create_time<DATE_ADD(DATE(?),INTERVAL 1 DAY)",
+        s.days(
+            "l.create_time>=?",
+            "l.create_time<?",
+            q.begin.as_deref(),
             q.end.as_deref(),
-        );
+        )?;
         match q.direction.as_deref() {
             Some("1" | "IN") => s.and("l.direction='IN'"),
             Some("2" | "OUT") => s.and("l.direction='OUT'"),
@@ -609,7 +610,7 @@ impl MySqlRepo {
                 .bind(a.tenant_id).bind(&code).bind(x.points).bind(desc).bind(x.expires_time.map(|t|t.naive_utc()))
                 .bind(x.owner_user_id).bind(&a.user_name).bind(&status).execute(&mut *tx).await.map_err(db)?.last_insert_id();
             codes.push(json!({"id":id,"codeValue":code,"sourceType":"MANUAL","status":"UNUSED","maxUses":uses,"rewardPoints":x.points,
-                "description":desc,"expiresTime":x.expires_time.map(|t|t.format("%Y-%m-%d %H:%M:%S").to_string()),
+                "description":desc,"expiresTime":x.expires_time.map(|t|beijing(t.naive_utc())),
                 "ownerUserId":x.owner_user_id,"tenantId":a.tenant_id}));
         }
         tx.commit().await.map_err(db)?;

@@ -2,7 +2,7 @@
 use crate::{MySqlRepo, db, rows::DecodeRow, select::Select, system};
 use chrono::{NaiveDateTime, Utc};
 use rust_decimal::Decimal;
-use rustdns_core::{AppError, AppResult, AuthContext, PageQuery, TenantScope, models::*};
+use rustdns_core::{AppError, AppResult, AuthContext, PageQuery, TenantScope, models::*, serde_dt};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use sqlx::{MySqlConnection, Row, mysql::MySqlRow};
@@ -330,12 +330,12 @@ impl MySqlRepo {
         let expires = v
             .expire_time
             .filter(|t| !t.is_empty())
-            .map(|t| NaiveDateTime::parse_from_str(&t, "%Y-%m-%d %H:%M:%S").map_err(|_| invalid()))
+            .map(|t| serde_dt::parse_datetime(&t).map_err(|_| invalid()))
             .transpose()?;
-        check(expires.is_none_or(|t| t > Utc::now().naive_utc()))?;
+        check(expires.is_none_or(|t| t > Utc::now()))?;
         let mut tx = self.pool.begin().await.map_err(db)?;
         let tid = manageable(&mut tx, a, v.user_id).await?;
-        let row = assign(&mut tx, v.user_id, tid, v.group_id, expires).await?;
+        let row = assign(&mut tx, v.user_id, tid, v.group_id, expires.map(|t| t.naive_utc())).await?;
         tx.commit().await.map_err(db)?;
         Ok(row)
     }

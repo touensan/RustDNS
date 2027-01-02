@@ -158,7 +158,9 @@ async fn export(
                             dept_id: q("deptId")
                                 .map(|v| v.parse())
                                 .transpose()
-                                .map_err(|_| bad())?
+                                .map_err(|_| bad())?,
+                            begin_time: q("params[beginTime]"),
+                            end_time: q("params[endTime]")
                         },
                         &page
                     )
@@ -180,7 +182,9 @@ async fn export(
                         &RoleQuery {
                             role_name: q("roleName"),
                             role_key: q("roleKey"),
-                            status: q("status")
+                            status: q("status"),
+                            begin_time: q("params[beginTime]"),
+                            end_time: q("params[endTime]")
                         },
                         &page
                     )
@@ -221,7 +225,9 @@ async fn export(
                         &ConfigQuery {
                             config_name: q("configName"),
                             config_key: q("configKey"),
-                            config_type: q("configType")
+                            config_type: q("configType"),
+                            begin_time: q("params[beginTime]"),
+                            end_time: q("params[endTime]")
                         },
                         &page
                     )
@@ -234,7 +240,9 @@ async fn export(
                         &DictTypeQuery {
                             dict_name: q("dictName"),
                             dict_type: q("dictType"),
-                            status: q("status")
+                            status: q("status"),
+                            begin_time: q("params[beginTime]"),
+                            end_time: q("params[endTime]")
                         },
                         &page
                     )
@@ -278,7 +286,9 @@ async fn export(
                         &LoginInfoQuery {
                             ipaddr: q("ipaddr"),
                             user_name: q("userName"),
-                            status: q("status")
+                            status: q("status"),
+                            begin_time: q("params[beginTime]"),
+                            end_time: q("params[endTime]")
                         },
                         &page
                     )
@@ -310,7 +320,9 @@ async fn export(
                             status: q("status")
                                 .map(|v| v.parse())
                                 .transpose()
-                                .map_err(|_| bad())?
+                                .map_err(|_| bad())?,
+                            begin_time: q("params[beginTime]"),
+                            end_time: q("params[endTime]")
                         },
                         &page
                     )

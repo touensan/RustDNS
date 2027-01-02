@@ -1,5 +1,5 @@
 use crate::{DnsService, bad, denied, dns::RecordInput, missing};
-use rustdns_core::{AppError, AppResult, AuthContext, PageQuery, dns_models::*, models::*, repos::*};
+use rustdns_core::{AppError, AppResult, AuthContext, PageQuery, dns_models::*, models::*, repos::*, serde_dt::beijing};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::sync::Arc;
@@ -52,7 +52,7 @@ fn record(r: &DnsRecordItem) -> Value {
         "id": r.id, "recordId": r.id, "name": r.host_record, "type": r.record_type,
         "line": r.record_line, "value": r.record_value, "domainNameId": r.domain_id,
         "domain": r.main_domain, "mainDomain": r.main_domain, "fqdn": r.fqdn,
-        "expireDate": r.expire_time.map(|t| t.format("%Y-%m-%d %H:%M:%S").to_string()),
+        "expireDate": r.expire_time.map(|t| beijing(t.naive_utc())),
         "status": status, "statusCode": r.status, "wxstatus": 0, "qqstatus": 0
     })
 }
@@ -172,7 +172,7 @@ impl OpenLegacyApiService {
                     Action::Renew => {
                         let r = self.dns.renew_user_record(&a, id, x).await?;
                         Ok(json!({"recordId":id,"orderId":id,
-                            "expireTime":r.expire_time.map(|t| t.format("%Y-%m-%d %H:%M:%S").to_string())}))
+                            "expireTime":r.expire_time.map(|t| beijing(t.naive_utc()))}))
                     }
                     Action::Delete => {
                         self.dns.delete_user_record(&a, id).await?;

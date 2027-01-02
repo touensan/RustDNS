@@ -1784,7 +1784,7 @@ checksum = "2af34bff64b5830c0d8e220b4e63492bc310b6abc7a97cd7dd4e28899b98ffbf"
 
 [[package]]
 name = "rustdns-adapters"
-version = "0.1.23"
+version = "0.1.24"
 dependencies = [
  "async-trait",
  "axum",
@@ -1810,7 +1810,7 @@ dependencies = [
 
 [[package]]
 name = "rustdns-app"
-version = "0.1.23"
+version = "0.1.24"
 dependencies = [
  "anyhow",
  "axum",
@@ -1829,7 +1829,7 @@ dependencies = [
 
 [[package]]
 name = "rustdns-auth"
-version = "0.1.23"
+version = "0.1.24"
 dependencies = [
  "async-trait",
  "base64 0.22.1",
@@ -1852,7 +1852,7 @@ dependencies = [
 
 [[package]]
 name = "rustdns-core"
-version = "0.1.23"
+version = "0.1.24"
 dependencies = [
  "async-trait",
  "chrono",
@@ -1867,7 +1867,7 @@ dependencies = [
 
 [[package]]
 name = "rustdns-db"
-version = "0.1.23"
+version = "0.1.24"
 dependencies = [
  "async-trait",
  "base64 0.22.1",
@@ -1889,7 +1889,7 @@ dependencies = [
 
 [[package]]
 name = "rustdns-domain"
-version = "0.1.23"
+version = "0.1.24"
 dependencies = [
  "async-trait",
  "chrono",
@@ -1907,7 +1907,7 @@ dependencies = [
 
 [[package]]
 name = "rustdns-http"
-version = "0.1.23"
+version = "0.1.24"
 dependencies = [
  "async-trait",
  "axum",
@@ -1944,7 +1944,7 @@ dependencies = [
 
 [[package]]
 name = "rustdns-worker"
-version = "0.1.23"
+version = "0.1.24"
 dependencies = [
  "async-trait",
  "chrono",

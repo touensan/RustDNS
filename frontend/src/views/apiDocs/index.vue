@@ -42,7 +42,7 @@
           <h2>返回结果</h2>
           <p>所有接口都返回同一种 JSON。先看 <code>code</code>，等于 200 才是成功，数据在 <code>data</code> 里。失败时 <code>msg</code> 会写明原因。</p>
           <code-block :text="json({ code: 200, msg: '操作成功', data: { recordId: 1024 } })" />
-          <p>HTTP 状态码一律是 200，请不要用它判断成败。积分用字符串返回，计算前先转成数字。时间是 UTC，北京时间要加 8 小时。</p>
+          <p>HTTP 状态码一律是 200，请不要用它判断成败。积分用字符串返回，计算前先转成数字。时间都是北京时间。</p>
           <div class="table">
             <div v-for="c in codes" :key="c[0]"><b>{{ c[0] }}</b><span>{{ c[1] }}</span></div>
           </div>

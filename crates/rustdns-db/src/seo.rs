@@ -1,8 +1,8 @@
 //! Site and article publication. Pre-rendered bytes and the publication cursor
 //! live in InnoDB so a crash cannot leave a mixed version on disk.
 use crate::{MySqlRepo, billing::actor, db, rows::DecodeRow, select::Select};
-use chrono::{Duration, NaiveDateTime, Utc};
-use rustdns_core::{AppError, AppResult, AuthContext, PageQuery, TenantScope};
+use chrono::{NaiveDateTime, Utc};
+use rustdns_core::{AppError, AppResult, AuthContext, PageQuery, TenantScope, serde_dt};
 use rustdns_domain::seo::{self, Article, SiteDomains, fallback, string};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -18,24 +18,15 @@ fn parse(raw: &str) -> AppResult<Value> {
     serde_json::from_str(raw).map_err(|_| bad())
 }
 fn stamp(value: Option<NaiveDateTime>) -> Option<String> {
-    value.map(|d| {
-        (d + Duration::hours(8))
-            .format("%Y-%m-%d %H:%M:%S")
-            .to_string()
-    })
+    value.map(serde_dt::beijing)
 }
 fn date(raw: &str) -> AppResult<Option<NaiveDateTime>> {
     if raw.is_empty() {
         return Ok(None);
     }
-    if let Ok(t) = chrono::DateTime::parse_from_rfc3339(raw) {
-        return Ok(Some(t.naive_utc()));
-    }
-    NaiveDateTime::parse_from_str(raw, "%Y-%m-%d %H:%M:%S")
-        .ok()
-        .and_then(|d| d.checked_sub_signed(Duration::hours(8)))
-        .map(Some)
-        .ok_or_else(bad)
+    serde_dt::parse_datetime(raw)
+        .map(|t| Some(t.naive_utc()))
+        .map_err(|_| bad())
 }
 fn check(a: &AuthContext) -> AppResult<()> {
     if a.admin_scope() != TenantScope::PlatformAdmin || a.impersonator_user_id.is_some() {

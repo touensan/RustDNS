@@ -12,8 +12,9 @@ const list = (rows, q = {}) => {
 }
 // 按同名字段筛选，文字模糊、数字和状态精确
 function filter(rows, q = {}) {
-  const skip = ['pageNum', 'pageSize', 'orderByColumn', 'isAsc']
-  return rows.filter(row => Object.entries(q).every(([k, v]) => {
+  const skip = ['pageNum', 'pageSize', 'orderByColumn', 'isAsc'], day = row => (row.operTime || row.loginTime || row.createTime || '').slice(0, 10)
+  const from = (q['params[beginTime]'] || '').slice(0, 10), to = (q['params[endTime]'] || '9999').slice(0, 10)
+  return rows.filter(row => day(row) >= from && day(row) <= to && Object.entries(q).every(([k, v]) => {
     if (v === '' || v == null || skip.includes(k) || !(k in row)) return true
     return typeof row[k] === 'string' && !/status$/i.test(k) ? row[k].toLowerCase().includes(String(v).toLowerCase()) : String(row[k]) === String(v)
   }))
@@ -138,10 +139,10 @@ const realname = {
     return realname.state()
   },
 }
-const keyView = k => { const active = !k.revokedAt && (!k.expiresAt || k.expiresAt > utc(Date.now())), { userId, ...rest } = k; return { ...rest, active, allDomains: !k.domainIds, allRecords: !k.recordIds } }
+const keyView = k => { const active = !k.revokedAt && (!k.expiresAt || k.expiresAt > stamp(Date.now())), { userId, ...rest } = k; return { ...rest, active, allDomains: !k.domainIds, allRecords: !k.recordIds } }
 const keyFields = v => {
   if (!v.name?.trim() || !v.scopes?.length) fail('参数无效')
-  return { name: v.name.trim(), scopes: v.scopes, domainIds: v.domainIds || null, recordIds: v.recordIds || null, expiresAt: v.expiresAt ? utc(new Date(v.expiresAt).getTime()) : null }
+  return { name: v.name.trim(), scopes: v.scopes, domainIds: v.domainIds || null, recordIds: v.recordIds || null, expiresAt: /Z$/.test(v.expiresAt) ? stamp(Date.parse(v.expiresAt)) : v.expiresAt || null }
 }
 const createKey = v => {
   if (own(db.keys).filter(k => keyView(k).active).length >= 20) fail('有效密钥数量已达上限')
@@ -195,7 +196,7 @@ Object.assign(routes, {
   'GET /dnsr1/domain/records/list': q => list(filter(own(db.records), q), q), 'GET /dnsr1/domain/records/*': (v, id) => ok(byId(own(db.records), id)),
   'POST /dnsr1/domain/records': v => { const d = byId(db.domains, v.domainId), p = db.plans.find(x => x.id === Number(v.planId)) || db.plans.find(x => x.domainId === d.id); verified(d); if (me.pointBalance < p.soldPoints) fail('积分不足，请先充值'); const [row] = addRecord(v, me.userId); book(me, -p.soldPoints, 'DNS_CREATE', '创建解析 ' + row.fqdn); return ok(row) },
   'PUT /dnsr1/domain/records/*': (v, id) => ok(touch(id, v)), 'DELETE /dnsr1/domain/records/*': (v, ids) => removeRecords(ids), 'POST /dnsr1/domain/records/*/pause': (v, id) => ok(touch(id, { status: 1, pauseReason: '用户暂停' })), 'POST /dnsr1/domain/records/*/resume': (v, id) => ok(touch(id, { status: 0, pauseReason: '' })),
-  'POST /dnsr1/domain/records/*/renew': (v, id) => { const r = byId(db.records, id), p = db.plans.find(x => x.id === Number(v.planId)) || db.plans.find(x => x.domainId === r.domainId); book(me, -p.renewalPoints, 'DNS_RENEW', '解析续费 ' + r.fqdn); return ok(touch(id, { status: 0, expireTime: stamp(Math.max(Date.now(), new Date(r.expireTime.replace(' ', 'T')).getTime()) + p.days * DAY) })) },
+  'POST /dnsr1/domain/records/*/renew': (v, id) => { const r = byId(db.records, id), p = db.plans.find(x => x.id === Number(v.planId)) || db.plans.find(x => x.domainId === r.domainId); book(me, -p.renewalPoints, 'DNS_RENEW', '解析续费 ' + r.fqdn); return ok(touch(id, { status: 0, expireTime: stamp(Math.max(Date.now(), Date.parse(r.expireTime.replace(' ', 'T') + '+08:00')) + p.days * DAY) })) },
   'GET /dnsr1/domain/admin/records/list': q => list(filter(db.records, q), q), 'GET /dnsr1/domain/admin/records/deleted/list': q => list(filter(db.deleted, q), q), 'POST /dnsr1/domain/admin/records': v => ok(addRecord(v, v.userId || 1)[0]), 'PUT /dnsr1/domain/admin/records': v => ok(touch(v.id, v)),
   'POST /dnsr1/domain/admin/records/*/pause': (v, id) => ok(touch(id, { status: 1, pauseReason: v?.reason || v?.pauseReason || '管理员暂停' })), 'POST /dnsr1/domain/admin/records/*/resume': (v, id) => ok(touch(id, { status: 0, pauseReason: '' })), 'POST /dnsr1/domain/admin/records/*/sync-state': (v, id) => ok(touch(id, { syncStatus: 'SUCCESS', syncError: '' })),
   'POST /dnsr1/domain/admin/records/*/deleted-sync': () => ok(), 'DELETE /dnsr1/domain/admin/records/*': (v, ids) => { db.deleted = db.deleted.filter(r => !ids.split(',').includes(String(r.id))); return removeRecords(ids) }, 'POST /dnsr1/domain/admin/records/*/soft-delete': (v, id) => removeRecords(id),
@@ -226,7 +227,7 @@ Object.assign(routes, {
   // 站点与账户设置
   'GET /dnsr1/system-config/admin/config': () => ok(db.config), 'GET /dnsr1/system-config/user/config': () => ok(db.config), 'PUT /dnsr1/system-config/admin/config': v => ok(Object.assign(db.config, v)), 'POST /dnsr1/system-config/admin/config/test/*': () => ok({ success: false, message: '演示站不连接外部服务，安装后可测试' }), 'POST /dnsr1/system-config/admin/compat-import/huanying': real('导入旧库'),
   'GET /dnsr1/system-config/admin/plugins': () => ok({ php: '8.3', plugins: CATALOG, accounts: db.accounts, configured: [...Object.keys(db.certs).map(c => 'plugins.cert.' + c)] }), 'POST /dnsr1/system-config/admin/plugins': plugins,
-  'GET /dnsr1/api-keys': () => ok(own(db.keys).map(keyView)), 'POST /dnsr1/api-keys': createKey, 'PUT /dnsr1/api-keys/*': (v, id) => ok(keyView(Object.assign(byId(own(db.keys), id), keyFields(v)))), 'DELETE /dnsr1/api-keys/*': (v, id) => ok(!!(byId(own(db.keys), id).revokedAt = utc(Date.now()))),
+  'GET /dnsr1/api-keys': () => ok(own(db.keys).map(keyView)), 'POST /dnsr1/api-keys': createKey, 'PUT /dnsr1/api-keys/*': (v, id) => ok(keyView(Object.assign(byId(own(db.keys), id), keyFields(v)))), 'DELETE /dnsr1/api-keys/*': (v, id) => ok(!!(byId(own(db.keys), id).revokedAt = stamp(Date.now()))),
   'GET /dnsr1/api-key': () => ok({ enabled: false }), 'POST /dnsr1/api-key': real('签发旧版密钥'), 'POST /dnsr1/api-key/reset': real('签发旧版密钥'), 'DELETE /dnsr1/api-key': real('修改旧版密钥'),
   'GET /system/notice/user/list': q => list(db.notices.filter(n => n.status === '0'), q), 'GET /system/notice/user/popup': () => ok(db.notices.find(n => n.status === '0' && Number(n.popupFlag) === 1) || null), 'GET /system/notice/public/register-popup': () => ok(db.notices.find(n => n.status === '0' && Number(n.registerPopupFlag) === 1) || null), 'GET /system/notice/user/*': (v, id) => ok(byId(db.notices, id, 'noticeId')),
   'GET /system/notice/listTop': () => ({ ...ok(db.notices.slice(0, 5)), unreadCount: db.notices.filter(n => !n.isRead).length }), 'POST /system/notice/markRead': (v, q) => { for (const n of db.notices) if (String(n.noticeId) === String(q?.noticeId)) n.isRead = true; return ok() }, 'POST /system/notice/markReadAll': () => { for (const n of db.notices) n.isRead = true; return ok() },
