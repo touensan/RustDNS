@@ -1,6 +1,6 @@
 {
   "entry": "rustdns",
-  "version": "0.1.24",
+  "version": "0.1.25",
   "health": "/ready",
   "app": {
     "schema": 1,
