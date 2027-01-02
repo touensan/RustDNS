@@ -5,6 +5,7 @@
 <p align="center">用 Rust 和 MySQL 编写的开源二级域名分发与 DNS 管理系统，可以在宝塔面板里安装。</p>
 
 <p align="center">
+  <strong><a href="https://touensan.github.io/RustDNS/">在线演示</a></strong> ·
   <strong><a href="#用宝塔安装">宝塔安装图文教程</a></strong> ·
   <strong><a href="https://github.com/touensan/RustDNS/releases/latest/download/rustdns-linux-x86_64.zip">下载安装包</a></strong> ·
   <strong><a href="https://www.rainyun.com/awa_?s=rustdns">雨云服务器优惠</a></strong><br>
@@ -14,6 +15,8 @@
 </p>
 
 站长导入自己的主域名，用户注册后领取二级域名，填上服务器地址就能使用。
+
+**想先看看？** [打开在线演示](https://touensan.github.io/RustDNS/)，官网、[用户中心](https://touensan.github.io/RustDNS/account/console)和[管理后台](https://touensan.github.io/RustDNS/index)都能直接点，不用注册。数据是虚构的，改动只留在你自己的浏览器里，刷新就还原。演示放在 GitHub Pages，国内打开可能偏慢。
 
 ![用户看到的首页](docs/images/site-home.png)
 
@@ -153,6 +156,10 @@ sha256sum -c SHA256SUMS
 脚本按 Git 索引（或无 `.git` 时的已审核源码文件树）复制已审核文件，分别构建后端和前端，执行 Rust 测试及许可审计，输出安装包、校验和和 audit.json。已有 release 目录时停止。
 
 在 RustSite 中上传校验后的 ZIP，选择网站和专用空库，设置管理员、邮箱和强密码。首次安装后检查 /ready、登录和站点域名。升级时保留旧包，通过更新应用选择更高版本。失败时先停写并回退程序，数据库与持久化文件须按对应快照恢复。旧站导入参见[迁移范围与回退](packaging/migration/README.md)。
+
+### 在线演示
+
+演示站用同一份前端源码编译，接口由浏览器里的示例数据回答，不需要服务器，正式安装包里不带这部分代码。修改前端或接口后请同步更新，做法见 [frontend/demo/README.md](frontend/demo/README.md)。
 
 ### 旧站兼容与批量操作
 

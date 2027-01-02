@@ -27,6 +27,8 @@ def allowed(name):
     if re.fullmatch(r'frontend/(?:package(?:-lock)?\.json|(?:babel|vue)\.config\.js|'
                     r'(?:src|public)/(?:[\w.-]+/)*[\w.-]+\.(?:js|vue|json|html|css|scss|svg|png|txt|md|yml))', name):
         return not any(part.startswith('.') for part in Path(name).parts)
+    if re.fullmatch(r'frontend/demo/[\w-]+\.(?:js|mjs|json|php|md)', name):
+        return True
     if re.fullmatch(r'crates/rustdns-[a-z]+/(Cargo\.toml|(?:src|tests)/[\w/]+\.rs|migrations/\d+_\w+\.sql)', name):
         return True
     if re.fullmatch(r'docs/(?:[\w-]+\.md|images/[\w-]+\.png|contact/wechat-feedback\.jpg)', name):
@@ -75,7 +77,7 @@ def scan(files, report, public=False):
             for field in ('redis_cache', 'commercial_license', 'pro_cdn_saas', 'pro_risk_saas'):
                 if (field + ': false').encode() not in raw:
                     report['errors'].append('default flag: ' + field)
-        if name.endswith(('.js', '.html', '.rs', '.sql', '.py', '.php', '.json', '.toml', '.sh', '.cjs', '.vue', '.scss')):
+        if name.endswith(('.js', '.html', '.rs', '.sql', '.py', '.php', '.json', '.toml', '.sh', '.cjs', '.mjs', '.vue', '.scss')):
             for host in URL.findall(raw):
                 urls[host.decode().lower()].add(name)
     report['asset_hosts' if public else 'source_hosts'] = {k: sorted(v) for k, v in urls.items()}

@@ -36,6 +36,7 @@ export function formatBizType(value) {
     RECHARGE: '积分充值',
     PAYMENT_TEST: '支付测试',
     ADMIN_ADJUST: '管理员调整',
+    EXCHANGE_CODE: '兑换码到账',
     RAINYUN_SPEND: '推广达人返积分',
     REGISTER_BONUS: '注册赠送',
     DNS_CREATE: '创建解析',
