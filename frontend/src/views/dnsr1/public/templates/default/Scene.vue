@@ -31,9 +31,9 @@
     <path d="M606 492v-62h36v62z" fill="#4a505a"/><path d="M611 436h26v32h-26z" fill="#ffe9a0"/>
     <g stroke="#d9b63f" stroke-width=".8"><path d="M506 386h23l-3.2 34a11.5 11.5 0 0 1-23 0z" fill="#ffda32"/><path d="M529 386h23l-1.6 34a11.5 11.5 0 0 1-23 0z" fill="#fff"/><path d="M552 386h23l0.0 34a11.5 11.5 0 0 1-23 0z" fill="#ffda32"/><path d="M575 386h23l1.6 34a11.5 11.5 0 0 1-23 0z" fill="#fff"/><path d="M598 386h23l3.2 34a11.5 11.5 0 0 1-23 0z" fill="#ffda32"/><path d="M621 386h23l4.8 34a11.5 11.5 0 0 1-23 0z" fill="#fff"/><path d="M644 386h23l6.4 34a11.5 11.5 0 0 1-23 0z" fill="#ffda32"/></g><path d="M506 384h161v6H506z" fill="#d9a916"/></g>
     <g><path d="M384 168h16v352h-16z" fill="#555c67"/><path d="M393 168h7v352h-7z" fill="#343941"/><path d="M380 160h24q3 0 3 3v8h-30v-8q0-3 3-3z" fill="#343941"/></g>
-    <g class="third"><path d="M485.84000000000003 296a8 8 0 0 1 8 8v38a8 8 0 0 1-8 8H255.84q-5 0-8-4l-20-19q-4-4 0-8l20-19q3-4 8-4z" transform="translate(0 7)" fill="#14161a"/><path d="M485.84000000000003 296a8 8 0 0 1 8 8v38a8 8 0 0 1-8 8H255.84q-5 0-8-4l-20-19q-4-4 0-8l20-19q3-4 8-4z" fill="#2b2f36"/><circle cx="392" cy="305" r="3" fill="#14161a"/><circle cx="392" cy="341" r="3" fill="#14161a"/><text x="368.84000000000003" y="331" text-anchor="middle" fill="#fff" :font-size="fit('photo.' + suffix)">photo.{{ suffix }}</text></g>
-    <g class="second"><path d="M300.44 226a8 8 0 0 0-8 8v38a8 8 0 0 0 8 8H524.44q5 0 8-4l20-19q4-4 0-8l-20-19q-3-4-8-4z" transform="translate(0 7)" fill="#c8ccd4"/><path d="M300.44 226a8 8 0 0 0-8 8v38a8 8 0 0 0 8 8H524.44q5 0 8-4l20-19q4-4 0-8l-20-19q-3-4-8-4z" fill="#ffffff"/><circle cx="392" cy="235" r="3" fill="#c8ccd4"/><circle cx="392" cy="271" r="3" fill="#c8ccd4"/><text x="414.44000000000005" y="261" text-anchor="middle" fill="#1e2126" :font-size="fit('photo.' + suffix)">shop.{{ suffix }}</text></g>
-    <g class="first"><path d="M494.96000000000004 150a8 8 0 0 1 8 8v38a8 8 0 0 1-8 8H240.96q-5 0-8-4l-20-19q-4-4 0-8l20-19q3-4 8-4z" transform="translate(0 7)" fill="#c99c0e"/><path d="M494.96000000000004 150a8 8 0 0 1 8 8v38a8 8 0 0 1-8 8H240.96q-5 0-8-4l-20-19q-4-4 0-8l20-19q3-4 8-4z" fill="#ffda32"/><circle cx="392" cy="159" r="3" fill="#c99c0e"/><circle cx="392" cy="195" r="3" fill="#c99c0e"/><text x="365.96000000000004" y="185" text-anchor="middle" fill="#1e2126" :font-size="fit(board)">{{ board }}</text></g>
+    <g class="third"><path d="M485.84000000000003 296a8 8 0 0 1 8 8v38a8 8 0 0 1-8 8H255.84q-5 0-8-4l-20-19q-4-4 0-8l20-19q3-4 8-4z" transform="translate(0 7)" fill="#14161a"/><path d="M485.84000000000003 296a8 8 0 0 1 8 8v38a8 8 0 0 1-8 8H255.84q-5 0-8-4l-20-19q-4-4 0-8l20-19q3-4 8-4z" fill="#2b2f36"/><circle cx="392" cy="305" r="3" fill="#14161a"/><circle cx="392" cy="341" r="3" fill="#14161a"/><text x="368.84000000000003" y="331" text-anchor="middle" fill="#fff" :font-size="size">photo.{{ suffix }}</text></g>
+    <g class="second"><path d="M300.44 226a8 8 0 0 0-8 8v38a8 8 0 0 0 8 8H524.44q5 0 8-4l20-19q4-4 0-8l-20-19q-3-4-8-4z" transform="translate(0 7)" fill="#c8ccd4"/><path d="M300.44 226a8 8 0 0 0-8 8v38a8 8 0 0 0 8 8H524.44q5 0 8-4l20-19q4-4 0-8l-20-19q-3-4-8-4z" fill="#ffffff"/><circle cx="392" cy="235" r="3" fill="#c8ccd4"/><circle cx="392" cy="271" r="3" fill="#c8ccd4"/><text x="414.44000000000005" y="261" text-anchor="middle" fill="#1e2126" :font-size="size">shop.{{ suffix }}</text></g>
+    <g class="first"><path d="M494.96000000000004 150a8 8 0 0 1 8 8v38a8 8 0 0 1-8 8H240.96q-5 0-8-4l-20-19q-4-4 0-8l20-19q3-4 8-4z" transform="translate(0 7)" fill="#c99c0e"/><path d="M494.96000000000004 150a8 8 0 0 1 8 8v38a8 8 0 0 1-8 8H240.96q-5 0-8-4l-20-19q-4-4 0-8l20-19q3-4 8-4z" fill="#ffda32"/><circle cx="392" cy="159" r="3" fill="#c99c0e"/><circle cx="392" cy="195" r="3" fill="#c99c0e"/><text x="365.96000000000004" y="185" text-anchor="middle" fill="#1e2126" :font-size="size">blog.{{ suffix }}</text></g>
     <g><circle class="r2" cx="62" cy="572" r="42"/><circle class="r2" cx="120" cy="556" r="56"/><circle class="r2" cx="196" cy="566" r="46"/><circle class="r2" cx="272" cy="548" r="62"/><circle class="r2" cx="352" cy="570" r="46"/><circle class="r2" cx="424" cy="554" r="56"/><circle class="r2" cx="500" cy="572" r="44"/><circle class="r2" cx="576" cy="550" r="60"/><circle class="r2" cx="654" cy="562" r="52"/><circle class="r2" cx="716" cy="580" r="36"/><rect class="r2" x="40" y="566" width="696" height="50" rx="25"/></g>
     <g><circle class="r3" cx="150" cy="606" r="34"/><circle class="r3" cx="206" cy="592" r="46"/><circle class="r3" cx="268" cy="604" r="36"/><circle class="r3" cx="330" cy="612" r="26"/><circle class="r3" cx="438" cy="610" r="30"/><circle class="r3" cx="496" cy="594" r="46"/><circle class="r3" cx="560" cy="602" r="38"/><circle class="r3" cx="612" cy="612" r="26"/><rect class="r3" x="116" y="602" width="522" height="38" rx="19"/></g>
   </svg>
@@ -42,10 +42,10 @@
 <script>
 export default {
   name: 'PortalScene',
-  props: { board: String, suffix: String, night: Boolean },
-  methods: {
-    // Long names shrink instead of running off the board.
-    fit(text) { return Math.min(22, 390 / text.length).toFixed(1) }
+  props: { suffix: String, night: Boolean },
+  computed: {
+    // Long names shrink instead of running off the board. "photo." is the longest of the three.
+    size() { return Math.min(22, 390 / ('photo.' + this.suffix).length).toFixed(1) }
   }
 }
 </script>
