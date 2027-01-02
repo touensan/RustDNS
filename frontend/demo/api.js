@@ -12,7 +12,7 @@ const list = (rows, q = {}) => {
 }
 // 按同名字段筛选，文字模糊、数字和状态精确
 function filter(rows, q = {}) {
-  const skip = ['pageNum', 'pageSize', 'orderByColumn', 'isAsc'], day = row => (row.operTime || row.loginTime || row.createTime || '').slice(0, 10)
+  const skip = ['pageNum', 'pageSize', 'orderByColumn', 'isAsc'], day = row => { const t = row.operTime || row.loginTime || row.createTime || ''; return (t > 0 ? stamp(t) : t).slice(0, 10) }
   const from = (q['params[beginTime]'] || '').slice(0, 10), to = (q['params[endTime]'] || '9999').slice(0, 10)
   return rows.filter(row => day(row) >= from && day(row) <= to && Object.entries(q).every(([k, v]) => {
     if (v === '' || v == null || skip.includes(k) || !(k in row)) return true
