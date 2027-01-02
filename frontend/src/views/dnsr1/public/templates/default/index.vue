@@ -41,7 +41,7 @@
         <div><dd>8<small>种</small></dd><dt>常用记录类型</dt></div>
         <div><dd>4<small>档</small></dd><dt>月、季、半年、一年</dt></div>
         <div><dd>10<small>分钟</small></dd><dt>默认缓存时间</dt></div>
-        <div><dd>API</dd><dt>可以用程序管理解析</dt></div>
+        <div><dd>API</dd><dt>可以<a href="/api-docs">用程序管理解析</a></dt></div>
       </dl>
     </section>
 
@@ -133,6 +133,7 @@
           <a href="#how">使用步骤</a>
           <a href="#types">记录类型怎么选</a>
           <a href="#faq">常见问题</a>
+          <a href="/api-docs">API 文档</a>
         </div>
         <div v-if="site.contactImageUrl" class="contact">
           <h3>联系站长</h3>
@@ -279,6 +280,8 @@ h1 { font-size:54px; line-height:1.25; font-weight:800; letter-spacing:-.02em; o
 .facts dd { color:#ffda32; font-size:46px; line-height:1.2; font-weight:800; }
 .facts small { margin-left:6px; font-size:20px; font-weight:600; }
 .facts dt { margin-top:4px; color:#d5d8dd; }
+.facts a { text-decoration:underline; text-underline-offset:4px; }
+.facts a:hover { color:#fff; }
 
 .news { padding-top:48px; }
 .news h2 { font-size:22px; }

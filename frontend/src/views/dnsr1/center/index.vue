@@ -847,6 +847,19 @@ import { pagesRecordMixin } from '@/api/dnsr1/pages'
 import DomainRegistration from '../components/DomainRegistration.vue'
 import WhiteyunPages from './components/WhiteyunPages.vue'
 
+const TAB_PATHS = {
+  dashboard: '/account/console',
+  domains: '/account/records/domains',
+  records: '/account/records/list',
+  registration: '/account/registration/search',
+  pages: '/account/pages/sites',
+  realname: '/account/realname',
+  recharge: '/account/points',
+  rewards: '/account/rewards',
+  ledger: '/account/ledger',
+  message: '/account/notifications'
+}
+
 export default {
   name: 'Dnsr1UserCenter',
   mixins: [pagesRecordMixin],
@@ -1376,8 +1389,9 @@ export default {
         this.$router.replace({ path: '/account/profile', query: { tab: 'api', section: 'cli', grant, help } }).catch(() => {})
         return
       }
-      // The menu adds ?tab=, direct links such as the face check return do not.
-      const tab = this.$route.meta.service || this.$route.query.tab || (this.$route.path === '/account/realname' ? 'realname' : '')
+      // The menu adds ?tab=, links from other pages do not.
+      const path = this.$route.path.replace(/\/$/, '')
+      const tab = this.$route.meta.service || this.$route.query.tab || Object.keys(TAB_PATHS).find(key => TAB_PATHS[key] === path)
       const tabs = this.isRestrictedRole
         ? this.restrictedAllowedTabs
         : ['dashboard', 'domains', 'records', 'registration', 'pages', 'realname', 'recharge', 'rewards', 'ledger', 'message']
@@ -1385,19 +1399,7 @@ export default {
       this.activeTab = !['pages', 'registration', 'risk'].includes(tab) && tabs.indexOf(tab) > -1 ? tab : fallback
     },
     tabPath(tab) {
-      const map = {
-        dashboard: '/account/console',
-        domains: '/account/records/domains',
-        records: '/account/records/list',
-        registration: '/account/registration/search',
-        pages: '/account/pages/sites',
-        realname: '/account/realname',
-        recharge: '/account/points',
-        rewards: '/account/rewards',
-        ledger: '/account/ledger',
-        message: '/account/notifications'
-      }
-      return map[tab] || this.$route.path
+      return TAB_PATHS[tab] || this.$route.path
     },
     realnameMethodLabel(item) {
       return realnameProvider(item.providerCode).label || item.providerCode

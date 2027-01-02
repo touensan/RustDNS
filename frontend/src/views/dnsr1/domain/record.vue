@@ -537,8 +537,10 @@ export default {
     optionType,
     parseTime,
     syncTabFromRoute() {
-      const tab = this.$route && this.$route.query && this.$route.query.tab
-      this.activeTab = tab === 'deleted' ? 'deleted' : 'active'
+      // The menu adds ?tab=; a plain address still has to open its own list.
+      const { query, path } = this.$route
+      const deleted = query.tab ? query.tab === 'deleted' : path.includes('/deleted-records')
+      this.activeTab = deleted ? 'deleted' : 'active'
     },
     sslStatusText(row) {
       if (Number(row.riskDetectionEnabled || 0) !== 1) return '未开启'

@@ -16,7 +16,7 @@
 
 站长导入自己的主域名，用户注册后领取二级域名，填上服务器地址就能使用。
 
-**想先看看？** [打开在线演示](https://touensan.github.io/RustDNS/)，官网、[用户中心](https://touensan.github.io/RustDNS/account/console)和[管理后台](https://touensan.github.io/RustDNS/index)都能直接点，不用注册。数据是虚构的，改动只留在你自己的浏览器里，刷新就还原。演示放在 GitHub Pages，国内打开可能偏慢。
+**想先看看？** [打开在线演示](https://touensan.github.io/RustDNS/)，登录页已经填好测试账号，点一下就能进[用户中心](https://touensan.github.io/RustDNS/account/console)或[管理后台](https://touensan.github.io/RustDNS/index)。注册、充值、实名和 API 密钥也能走一遍，底部“全部页面”可以打开每一个页面。数据是虚构的，改动只留在你自己的浏览器里，可以随时还原。演示放在 GitHub Pages，国内打开可能偏慢。
 
 ![用户看到的首页](docs/images/site-home.png)
 
@@ -26,7 +26,7 @@
 - **连接 DNS 平台**　接入阿里云、腾讯云、Cloudflare 等 23 个平台，同一平台可以添加多个账号，也能沿用已有的彩虹聚合 DNS。
 - **收费与积分**　按月、季、半年、年定价，支持易支付充值、积分套餐、兑换码和会员组。
 - **运营管理**　公告、邮件通知、实名认证、收入统计、服务器监控、操作日志和登录日志。
-- **证书与接口**　管理员可申请免费 SSL 证书。提供开放 API，用户可以用程序管理解析。
+- **证书与接口**　管理员可申请免费 SSL 证书。提供[开放 API](https://touensan.github.io/RustDNS/api-docs)，用户在个人中心创建密钥后，可以用程序管理解析。
 - **换成自己的品牌**　默认使用白云 RustDNS 动态 Logo，可在「站点配置」改成自己的站名和图标。界面支持手机和夜间模式。
 
 ## 用宝塔安装

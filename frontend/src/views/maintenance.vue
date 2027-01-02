@@ -15,7 +15,7 @@
           <span>维护进度</span>
           <strong>{{ progress }}%</strong>
         </div>
-        <el-progress :percentage="progress" :stroke-width="12" :show-text="false" color="var(--c-mark)" />
+        <el-progress :percentage="progress" :stroke-width="12" :show-text="false" color="var(--c-mark)" define-back-color="var(--c-line)" />
       </div>
 
       <div class="time-grid">
@@ -217,6 +217,11 @@ h1 {
   margin-bottom: 10px;
   color: var(--c-ink);
   font-weight: 800;
+}
+.actions .el-button--default {
+  border-color: var(--c-line-strong);
+  background: none;
+  color: var(--c-ink);
 }
 .time-grid {
   display: grid;

@@ -2,13 +2,13 @@
   <div class="dnsr1-not-found">
     <main class="not-found-panel">
       <div class="not-found-mark">
-        <span>404</span>
+        <span>{{ code }}</span>
       </div>
       <section class="not-found-copy">
-        <div class="not-found-kicker">页面不存在</div>
-        <h1>{{ message }}</h1>
-        <p>当前地址暂时无法访问，可能是链接写错了，或者页面已经移走。</p>
-        <div class="not-found-path">{{ currentPath }}</div>
+        <div class="not-found-kicker">{{ kicker }}</div>
+        <h1>{{ title }}</h1>
+        <p>{{ text }}</p>
+        <div v-if="code === '404'" class="not-found-path">{{ $route.fullPath || '/' }}</div>
         <div class="not-found-actions">
           <router-link class="not-found-primary" to="/index">前往控制台</router-link>
           <router-link class="not-found-secondary" to="/">返回首页</router-link>
@@ -21,13 +21,11 @@
 <script>
 export default {
   name: 'Page404',
-  computed: {
-    message() {
-      return '没有找到这个页面'
-    },
-    currentPath() {
-      return this.$route.fullPath || '/'
-    }
+  props: {
+    code: { type: String, default: '404' },
+    kicker: { type: String, default: '页面不存在' },
+    title: { type: String, default: '没有找到这个页面' },
+    text: { type: String, default: '当前地址暂时无法访问，可能是链接写错了，或者页面已经移走。' }
   }
 }
 </script>
@@ -150,6 +148,7 @@ export default {
   .not-found-panel {
     grid-template-columns: 1fr;
     gap: 20px;
+    align-content: start;
     padding: 24px;
   }
 

@@ -858,8 +858,9 @@ export default {
       const admin = this.$store.getters.roles.includes('admin') || Number(this.$store.getters.id) === 1
       if (admin) return this.$router.replace('/dns-config/accounts')
     }
+    const section = this.sections.find(item => item.key === this.$route.query.tab) || this.sections[0]
+    if (section) this.activeTab = section.key
     if (isFeatureEnabled('pagesHosting') && this.$route.query.tab === 'pages' && Number(this.$store.getters.id) === 1) this.activeTab = 'pages'
-    if (this.$route.meta.allowIdentity && (!this.$route.meta.allowSite || this.$route.query.tab === 'identity')) this.activeTab = 'identity'
     if (this.$route.meta.allowSite) this.loadConfig()
   },
   methods: {

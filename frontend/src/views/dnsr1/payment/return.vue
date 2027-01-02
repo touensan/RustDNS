@@ -168,7 +168,7 @@ export default {
       this.$router.push(this.hasToken ? (this.isRestrictedRole ? '/account/records/list' : '/index') : '/login')
     },
     goLedger() {
-      this.$router.push(this.isRestrictedRole ? '/account/points' : '/account/usage-records')
+      this.$router.push(this.isRestrictedRole ? '/account/points' : '/account/ledger')
     },
     goPoints() {
       this.$router.push('/account/points')

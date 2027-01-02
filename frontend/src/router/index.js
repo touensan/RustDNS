@@ -79,6 +79,12 @@ export const constantRoutes = visibleRoutes([
     meta: { title: '官网前台', preview: true }
   },
   {
+    path: '/api-docs',
+    component: () => import('@/views/apiDocs'),
+    hidden: true,
+    meta: { title: 'API 文档' }
+  },
+  {
     path: '/payment/return',
     component: () => import('@/views/dnsr1/payment/return'),
     hidden: true,

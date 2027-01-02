@@ -3,7 +3,7 @@ module.exports = {
    * 网页标题
    */
   // 共享 SPA 不内置主站名称；首屏品牌由当前 Host 的公开配置在 Vue 启动前写入。
-  title: process.env.VUE_APP_TITLE || 'DNSR1域名分发系统',
+  title: process.env.VUE_APP_TITLE || 'RustDNS',
 
   /**
    * 侧边栏主题 深色主题theme-dark，浅色主题theme-light
@@ -58,5 +58,5 @@ module.exports = {
   /**
    * 底部版权文本内容
    */
-  footerContent: 'DNSR1域名分发系统'
+  footerContent: 'RustDNS'
 }

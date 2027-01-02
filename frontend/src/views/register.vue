@@ -512,17 +512,16 @@ export default {
 }
 .register-notice-meta {
   margin-bottom: 12px;
-  color: #8a97aa;
+  color: var(--c-muted);
   font-size: 12px;
 }
 .register-notice-content {
   max-height: 56vh;
   overflow: auto;
   padding: 14px 16px;
-  border: 1px solid #e6e8eb;
   border-radius: var(--r-md);
-  background: #f6f7f8;
-  color: #344054;
+  background: var(--c-raised);
+  color: var(--c-ink);
   line-height: 1.75;
   word-break: break-word;
 }

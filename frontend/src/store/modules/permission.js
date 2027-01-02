@@ -9,6 +9,11 @@ import InnerLink from '@/layout/components/InnerLink'
 
 // Move only server-granted children. Keep old deep links as hidden redirects.
 function organize(routes, roles, id) {
+  // Administrators issue codes but cannot redeem them; the page would send them back to the console.
+  const account = routes.find(r => r.path === '/account')
+  if ((roles || []).includes('admin') && account && account.children) {
+    account.children.filter(r => r.path === 'rewards').forEach(r => { r.hidden = true })
+  }
   const finance = routes.find(r => r.path === '/finance')
   if (!finance || !finance.children) return routes
   const children = finance.children

@@ -16,7 +16,7 @@
       <section class="hero">
         <div class="hero-copy">
           <span v-if="preview" class="preview-badge">模板预览</span>
-          <p class="eyebrow">DNSR1 DOMAIN SERVICE</p>
+          <p class="eyebrow">二级域名分发与解析</p>
           <h1>{{ site.portalSlogan || '域名分发与解析管理，简单一点' }}</h1>
           <p class="lead">{{ site.portalIntro || '从域名选择、解析开通到续费管理，都在一个清楚易懂的控制台里完成。' }}</p>
           <div class="hero-actions">
@@ -67,7 +67,7 @@ export default {
     loggedIn: { type: Boolean, default: false }
   },
   computed: {
-    brandName() { return this.site.name || 'DNSR1域名分发系统' },
+    brandName() { return this.site.name || 'RustDNS' },
     primaryUrl() { return this.loggedIn ? (this.actions.dashboardUrl || '/account/console') : (this.actions.registerUrl || '/register') },
     heroStyle() { return { backgroundImage: `url('${this.site.portalHeroImage || this.site.bingDailyImage || DEFAULT_HERO}')` } },
     cards() {
